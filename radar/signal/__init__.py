@@ -23,15 +23,23 @@ class SignalData(DataType):
     name = "signal"
     perturbation = "SNR (dB)"
     levels = [-10, -5, 0, 5, 10, 15, 20]
+    splits = {"synthetic": ["standard"]}
+    foe_note = {"synthetic": "Foe = Costas, Frank, P3, P4; the rest are friend. "
+                             "An arbitrary grouping of waveform types (D6), not independent ground truth."}
+    feature_groups = {}
 
-    def load(self, source="synthetic", seed=0):
-        if source != "synthetic":
-            raise ValueError(f"unknown signal source: {source!r}")
+    def load(self, source="synthetic", seed=0, split="standard"):
+        if source not in self.splits:
+            raise ValueError(f"unknown signal source: {source!r}; known: {list(self.splits)}")
+        if split not in self.splits[source]:
+            raise ValueError(f"signal source {source!r} has no split {split!r}; known: {self.splits[source]}")
         r_tr, r_te = np.random.default_rng(seed).spawn(2)
         y_tr, _, _, X_tr = _split(TRAIN_PER_CLASS, r_tr)
         y_te, snr_te, clean_te, X_te = _split(TEST_PER_CLASS, r_te)
         return DataBundle(X_tr, y_tr, X_te, y_te, list(CLASS_NAMES), FOE, X_test_clean=clean_te,
-                          meta_test={"snr_db": snr_te})
+                          meta_test={"snr_db": snr_te},
+                          source_note=f"Generated radar waveforms: {TRAIN_PER_CLASS}/{TEST_PER_CLASS} per class "
+                                      f"train/test, SNR {SNR_RANGE[0]:g} to {SNR_RANGE[1]:g} dB (D4).")
 
     def features(self, X):
         return signal_features(X)

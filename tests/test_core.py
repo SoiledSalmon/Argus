@@ -62,6 +62,26 @@ def test_render(dtb):
     assert isinstance(dt.render(b.X_test[0]), Figure)
 
 
+def test_contract_v2_attributes(dtb):
+    dt, b = dtb
+    for src, sp in dt.splits.items():
+        assert sp[0] == "standard" and src in dt.foe_note and "arbitrary" in dt.foe_note[src].lower()
+    assert isinstance(b.source_note, str) and b.source_note
+    assert isinstance(b.meta_train, dict) and isinstance(dt.feature_groups, dict)
+
+
+def test_unknown_split_raises(dtb):
+    dt, _ = dtb
+    with pytest.raises(ValueError):
+        dt.load("synthetic", seed=0, split="bogus")
+
+
+def test_data_dir_env(monkeypatch, tmp_path):
+    from radar.datadir import data_dir
+    monkeypatch.setenv("RADAR_DATA", str(tmp_path))
+    assert data_dir() == tmp_path
+
+
 def test_unknown_source_raises(dtb):
     dt, _ = dtb
     with pytest.raises(ValueError):

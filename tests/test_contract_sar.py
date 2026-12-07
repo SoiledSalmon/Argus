@@ -58,11 +58,6 @@ def test_load_metadata_and_clean_copies():
     assert np.abs(b.X_test - b.X_test_clean).mean() > 0
 
 
-def test_mstar_not_yet():
-    with pytest.raises(NotImplementedError):
-        SarData().load("mstar", seed=0)
-
-
 def test_perturb_single_sample():
     b = SarData().load("synthetic", seed=0)
     assert SarData().perturb(b.X_test_clean[:1], 0.5, seed=3).shape == (1, 64, 64)

@@ -191,6 +191,30 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 
 **Why:** the team wants fast progress now, without depending on datasets, and wants real data to be a drop-in replacement. If a chosen real dataset doesn't work out, the team will pick another one, and only the loader changes.
 
+## D12. Contract v2: experimental protocols (splits) are first-class *(user, 2026-12-07)*
+
+**Decision:**
+- `load(source, seed, split="standard")`. Each data type declares `splits: {source: [split, ...]}`, with `"standard"` first.
+  - An unknown source or split raises `ValueError`.
+  - A known source whose files are missing raises `FileNotFoundError`, naming the folder and how to get the data.
+- New, all defaulted, so v1 code keeps working:
+  - `foe_note` per source, shown in the app and the report
+  - `feature_groups`, column ranges for ablations
+  - `DataBundle.meta_train`
+  - `DataBundle.source_note`
+- The data type does the splitting itself, because only it can keep noise-free copies and domain labels lined up. The platform records the split in every result.
+- Real data lives in `data/` (gitignored), overridable with `$RADAR_DATA` (`radar/datadir.py`).
+
+**Why:**
+- The user asked for the most rigorous option.
+- One protocol, for example holding out unseen aspect angles, then runs identically on synthetic and real data, so the results are comparable.
+
+**Rejected:**
+- One source name per experiment, which hides the protocol.
+- Re-partitioning in `core/`, which would need clean copies of the training samples and domain knowledge.
+
+---
+
 ## D15. GPU when available, CPU always works *(user, 2026-12-07)*
 
 **Decision:**

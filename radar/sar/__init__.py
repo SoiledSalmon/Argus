@@ -23,17 +23,23 @@ class SarData(DataType):
     name = "sar"
     perturbation = "speckle strength"
     levels = [0.0, 0.25, 0.5, 0.75, 1.0]
+    splits = {"synthetic": ["standard"]}
+    foe_note = {"synthetic": "Foe = T62, T72, ZSU234, 2S1, BMP2; the rest are friend. "
+                             "An arbitrary grouping of object types (D6), not independent ground truth."}
+    feature_groups = {}
 
-    def load(self, source="synthetic", seed=0):
-        if source == "mstar":
-            raise NotImplementedError("week 1")
-        if source != "synthetic":
-            raise ValueError(f"unknown SAR source: {source!r}")
+    def load(self, source="synthetic", seed=0, split="standard"):
+        if source not in self.splits:
+            raise ValueError(f"unknown SAR source: {source!r}; known: {list(self.splits)}")
+        if split not in self.splits[source]:
+            raise ValueError(f"SAR source {source!r} has no split {split!r}; known: {self.splits[source]}")
         r_tr, r_te = np.random.default_rng(seed).spawn(2)
         y_tr, _, _, X_tr = _split(TRAIN_PER_CLASS, r_tr)
         y_te, asp_te, clean_te, X_te = _split(TEST_PER_CLASS, r_te)
         return DataBundle(X_tr, y_tr, X_te, y_te, list(CLASS_NAMES), FOE, X_test_clean=clean_te,
-                          meta_test={"aspect_deg": asp_te, "depression_deg": np.full(len(y_te), TEST_DEPRESSION)})
+                          meta_test={"aspect_deg": asp_te, "depression_deg": np.full(len(y_te), TEST_DEPRESSION)},
+                          source_note=f"Synthetic MSTAR-style chips: {TRAIN_PER_CLASS}/{TEST_PER_CLASS} per class "
+                                      "train/test, aspect 0-360 deg, speckle 0-1 (D5).")
 
     def features(self, X):
         return sar_features(X)
