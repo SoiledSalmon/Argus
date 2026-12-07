@@ -373,3 +373,23 @@ def test_svm_with_a_singleton_class_raises_clearly():
     X, y = _toy(9); y[0] = 3                        # class 3 has a single sample
     with pytest.raises(ValueError, match="at least 2"):
         fit_classical(build_classical(0)["svm"], X, y)
+
+
+# ---- direct Friend/Foe classifiers (spec 5.6) ----
+def test_ff_direct_rows_and_models(quick_root):
+    r = quick_root / "results" / "sar" / "synthetic" / "standard"
+    f = pd.read_csv(r / "ff_direct.csv")
+    assert set(f["mode"]) == {"derived", "direct"} and set(f.model) == {"svm", "rf", "xgb", "cnn"}
+    assert f.ff_accuracy.between(0, 1).all() and "ff_accuracy_std" in f and len(f) == 8
+    from radar.core.models import load_ff_models
+    ms = load_ff_models(DATA_TYPES["sar"], quick_root / "models" / "sar" / "synthetic" / "standard" / "seed0")
+    assert set(ms) == {"svm", "rf", "xgb", "cnn"}
+    assert not (quick_root / "results" / "sar" / "synthetic" / "aspect_holdout" / "ff_direct.csv").exists()
+
+
+def test_ff_direct_predicts_two_classes():
+    from radar.core.ffdirect import ff_direct
+    dt = DATA_TYPES["signal"]; b = subsample(dt.load("synthetic", 0), 6, 3, seed=0)
+    fitted, rows = ff_direct(dt, b, ("rf", "cnn"), seed=0, cnn_epochs=1)
+    assert [r["model"] for r in rows] == ["rf", "cnn"] and all(r["mode"] == "direct" for r in rows)
+    assert make_predictor(dt, "cnn", fitted["cnn"])(b.X_test[:3]).shape == (3, 2)

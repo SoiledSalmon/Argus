@@ -78,3 +78,8 @@ def load_models(dt: DataType, n_classes: int, d: Path) -> dict:
         elif (d / f"{n}.joblib").exists():
             out[n] = joblib.load(d / f"{n}.joblib")
     return out
+
+
+def load_ff_models(dt: DataType, d: Path) -> dict:
+    """The direct Friend/Foe models saved next to a seed's type models (in its ff/ subfolder)."""
+    return load_models(dt, 2, Path(d) / "ff")

@@ -18,6 +18,7 @@ from radar.core import paths
 from radar.core.aggregate import mean_std
 from radar.core.device import device
 from radar.core.evaluate import metrics
+from radar.core.ffdirect import FF_COLS, ff_direct
 from radar.core.models import MODEL_NAMES, make_predictor, save_models, subsample, train_models
 from radar.core.robustness import breakdown, pooled_breakdown, sweep
 from radar.registry import DATA_TYPES
@@ -38,7 +39,8 @@ def _versions() -> dict:
     return {p: version(p) for p in ("torch", "scikit-learn", "xgboost", "numpy")}
 
 
-def run_seed(data: str, source: str, split: str, seed: int, names: tuple[str, ...], quick: bool, out) -> dict:
+def run_seed(data: str, source: str, split: str, seed: int, names: tuple[str, ...], quick: bool, out,
+             ff: bool = False) -> dict:
     """One seed: train, evaluate, sweep; writes out/seed<k>/ and the seed's models. Returns what aggregation needs."""
     dt = DATA_TYPES[data]
     bundle = dt.load(source, seed, split)
@@ -66,9 +68,17 @@ def run_seed(data: str, source: str, split: str, seed: int, names: tuple[str, ..
     rob.to_csv(sd / "robustness.csv", index=False)
     breakdown(bundle, preds).to_csv(sd / "breakdown.csv", index=False)
     (sd / "raw" / "metrics.json").write_text(json.dumps(raw, indent=1, default=float))
-    save_models(fitted, paths.models_dir(data, source, split, seed))
+    md = paths.models_dir(data, source, split, seed)
+    save_models(fitted, md)
+    ff_df = None
+    if ff:
+        ff_fitted, direct = ff_direct(dt, bundle, names, seed, cnn_epochs=2 if quick else 30)
+        derived = [{"model": r["model"], "mode": "derived", **{k: r[k] for k in FF_COLS}} for r in rows]
+        ff_df = pd.DataFrame(derived + direct, columns=["model", "mode", *FF_COLS])
+        ff_df.to_csv(sd / "ff_direct.csv", index=False)
+        save_models(ff_fitted, md / "ff")
     return {"bundle": bundle, "summary": summary, "rob": rob, "preds": preds, "raw": raw,
-            "added_noise": rob.attrs["added_noise"]}
+            "added_noise": rob.attrs["added_noise"], "ff": ff_df}
 
 
 def run_one(data: str, source: str, split: str, seeds: list[int], models: tuple[str, ...], quick: bool,
@@ -82,12 +92,15 @@ def run_one(data: str, source: str, split: str, seeds: list[int], models: tuple[
     out = paths.results_dir(data, source, split)
     shutil.rmtree(out, ignore_errors=True)  # no stale seeds from an earlier run with more seeds
     shutil.rmtree(paths.models_dir(data, source, split, seeds[0]).parent, ignore_errors=True)
-    runs = [run_seed(data, source, split, s, names, quick, out) for s in seeds]
+    standard = split == "standard"  # ff-direct and ablations answer model questions, so once per source
+    runs = [run_seed(data, source, split, s, names, quick, out, ff=ff_direct and standard) for s in seeds]
 
     summary = mean_std([r["summary"] for r in runs], ["model"])
     summary.to_csv(out / "summary.csv", index=False)
     mean_std([r["rob"] for r in runs], ["model", "level"]).to_csv(out / "robustness.csv", index=False)
     pooled_breakdown([(r["bundle"], r["preds"]) for r in runs]).to_csv(out / "breakdown.csv", index=False)
+    if runs[0]["ff"] is not None:
+        mean_std([r["ff"] for r in runs], ["model", "mode"]).to_csv(out / "ff_direct.csv", index=False)
     b0 = runs[0]["bundle"]
     info = {"data": data, "source": source, "split": split, "seeds": list(seeds), "quick": quick,
             "class_names": b0.class_names, "foe_classes": sorted(b0.foe_classes),
