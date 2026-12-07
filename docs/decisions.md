@@ -294,6 +294,32 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 
 **Why:** the user has an RTX 3050 and wants local runs. The GPU makes 3-seed CNN runs fast, while rule 7 (CPU only must work) still holds.
 
+## D16. Multi-seed outputs and results layout *(design 2026-12-07)*
+
+**Decision:**
+- **Final numbers:** seeds 0 1 2, reported as mean ± std (population std, ddof 0, so a single seed gives std 0, never NaN). `python -m radar.core.run --final` runs every data type × source × protocol with those seeds, then regenerates the figures and `results/REPORT.md`.
+- **Layout:** `results/<data>/<source>/<split>/` holds:
+  - `summary.csv`, `robustness.csv` and `breakdown.csv` (each metric column plus `<metric>_std`)
+  - `ff_direct.csv` and `ablation.csv` (standard protocol only)
+  - `metrics.json`
+  - `seed<k>/` with the per-seed tables
+  - Models go in `models/<data>/<source>/<split>/seed<k>/`, with the direct Friend/Foe models in `ff/`.
+- **`metrics.json`** (committed) carries everything the app and report need without the raw folders:
+  - class names, Friend/Foe classes and notes, source note, train/test counts
+  - perturbation and the added-noise flag
+  - seeds, device, git commit, package versions, wall time
+  - the seed-0 confusion matrices and per-class reports
+  - It replaces the spec's separate `run.json`.
+- **The split-level breakdown pools every seed's test samples** and bins them once, rather than averaging per-seed bins that differ when synthetic data is regenerated.
+- **Committed vs ignored:**
+  - committed: summaries, figures, `REPORT.md`
+  - ignored: per-seed `raw/` folders, `models/` and `data/`
+  - On a clean clone, Home, Compare and Robustness work from committed files. Predict needs the local models (and data, for real sources).
+- **The app loads seed 0's models.**
+- A run clears its own split's results and models first, so no stale seed folders survive.
+
+**Why:** D8 asked for multi-seed final numbers and automatic, paper-ready outputs. This layout makes each protocol self-describing and reproducible from one command.
+
 ---
 
 ## Left to the implementer
@@ -317,3 +343,7 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 - 2026-11-23: P1 picks the SAR speckle training range and sweep levels (D9 left them open).
 - 2026-11-24: SAR CNN uses 4 conv blocks (32-64-128-128) on log-scaled, per-chip standardised chips. 3 blocks on raw chips underfit (43% test acc), and this gets ~93% within the CPU budget.
 - 2026-11-24: Signal features add an instantaneous-frequency track (STFT peak-frequency trajectory: slope, curvature, steps) and a carrier-removed phase-step histogram to the global statistics. The global statistics alone could not separate the polyphase codes (~34% classical acc); with these ~75-84%. A pooled raw spectrogram was tried and left out, so classical models stay on handcrafted features (D7).
+- 2026-12-07: SVM calibration folds shrink to min(5, smallest training class), raising an error below 2. Small protocol splits and quick runs otherwise crash.
+- 2026-12-07: The Kaggle chips are cropped to their centre 50% before resizing to 64. Every class's target sits inside the crop (checked visually).
+- 2026-12-07: Direct Friend/Foe and the ablations run on the `standard` protocol only. They answer model questions, not protocol questions, and this saves about half the final-run time.
+- 2026-12-07: XGBoost uses `max_bin=64` and the GPU when available (D15): 6× faster at the same accuracy.

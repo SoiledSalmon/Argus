@@ -21,6 +21,9 @@ LIMITATIONS = [
     "not recorded off the air.",
     "**Fixed benchmark splits** (SAMPLE, Kaggle per seed) mean the ± std reflects model initialisation and "
     "training order more than data variation. Synthetic sources regenerate their data per seed.",
+    "**The aspect holdouts are not equally hard.** The synthetic one tests on the opposite half of the circle "
+    "(180-360 deg), so every test view is unseen. SAMPLE's tests at 45 deg and above, a few tens of degrees past "
+    "its training views. The larger synthetic drop reflects that harder protocol, not worse models.",
 ]
 
 
@@ -34,6 +37,21 @@ def _table(df: pd.DataFrame, keys: list[str], cols: list[str]) -> str:
     body = "".join("| " + " | ".join([str(r[k]) for k in keys] + [_fmt(r, c) for c in cols]) + " |\n"
                    for _, r in df.iterrows())
     return head + body
+
+
+def protocol_gaps(summaries: dict) -> list[str]:
+    """One line per non-standard protocol: its best model's accuracy against the best on `standard`."""
+    if "standard" not in summaries:
+        return []
+    ref = summaries["standard"].sort_values("accuracy").iloc[-1]
+    out = []
+    for sp, sm in summaries.items():
+        if sp == "standard":
+            continue
+        b = sm.sort_values("accuracy").iloc[-1]
+        out.append(f"`{sp}`: best model {b.model} at {b.accuracy:.3f}, vs {ref.model} at {ref.accuracy:.3f} "
+                   f"on `standard` ({(b.accuracy - ref.accuracy) * 100:+.1f} points).")
+    return out
 
 
 def _save(fig, out: Path, name: str) -> str:
@@ -76,6 +94,7 @@ def main(argv: list[str] | None = None) -> None:
                         for sp, sm in summaries.items() for r in sm.itertuples()]
                 md += ["**Protocol comparison (object-type accuracy):**", "",
                        _table(pd.DataFrame(rows), ["protocol", "model"], ["accuracy"]),
+                       "**Generalisation gaps:**", "", *[f"- {x}" for x in protocol_gaps(summaries)], "",
                        f"![protocols]({_save(figures.protocol_compare(summaries), figs, f'{d}_{s}_protocols')})", ""]
             try:
                 b = dt.load(s, first["seeds"][0], "standard")

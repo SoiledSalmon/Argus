@@ -31,3 +31,12 @@ def test_metric_bars_handles_missing_std_column():
     s = pd.DataFrame({"model": ["cnn", "svm"], "accuracy": [0.9, 0.7]})
     fig = figures.metric_bars(s, "accuracy")
     assert [t.get_text() for t in fig.axes[0].get_xticklabels()] == ["SVM", "CNN"]
+
+
+def test_protocol_gaps_states_best_model_drop_per_protocol():
+    from radar.core.report import protocol_gaps
+    std = pd.DataFrame({"model": ["rf", "cnn"], "accuracy": [0.80, 0.95]})
+    hold = pd.DataFrame({"model": ["rf", "cnn"], "accuracy": [0.50, 0.40]})
+    lines = protocol_gaps({"standard": std, "aspect_holdout": hold})
+    assert lines == ["`aspect_holdout`: best model rf at 0.500, vs cnn at 0.950 on `standard` (-45.0 points)."]
+    assert protocol_gaps({"standard": std}) == []
