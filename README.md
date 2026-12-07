@@ -4,7 +4,7 @@ AIML Lab semester project (RVCE). The project classifies synthetic SAR chips and
 
 Read `docs/brief.md` and `docs/decisions.md` first. Work is split by owner, as set out in `docs/decisions.md` (D2).
 
-## Setup (CPU only, Python 3.12+)
+## Setup (Python 3.12+; tested on 3.14)
 
 ```
 python -m venv .venv
@@ -12,6 +12,17 @@ python -m venv .venv
 source .venv/bin/activate     # macOS/Linux
 pip install -r requirements.txt
 ```
+
+`requirements.txt` installs the **CPU** build of PyTorch, so everything runs on any laptop.
+
+**Optional GPU (NVIDIA):** after the step above, replace torch with a CUDA build. The development laptop (RTX 3050) uses:
+
+```
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # expect: 2.14.1+cu130 True
+```
+
+The CNNs then train on the GPU automatically. Set `RADAR_DEVICE=cpu` to force the CPU. Models are always saved for the CPU, so the demo app never needs a GPU (decision D15).
 
 ## Commands (run from the repo root)
 

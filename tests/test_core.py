@@ -268,3 +268,19 @@ def test_classical_models_use_no_deprecated_options():
         warnings.simplefilter("error", FutureWarning)
         for m in build_classical(0).values():
             m.fit(X, y).predict_proba(X[:2])
+
+
+# ---- device policy (D15) ----
+def test_device_env_override(monkeypatch):
+    from radar.core.device import device
+    monkeypatch.setenv("RADAR_DEVICE", "cpu")
+    assert device().type == "cpu"
+
+
+def test_train_cnn_returns_cpu_eval_model():
+    y = (np.arange(40) % 2).astype(np.int64)
+    X = (np.random.default_rng(0).normal(size=(40, 1, 8, 8)) + y[:, None, None, None]).astype(np.float32)
+    torch.manual_seed(0)
+    net = torch.nn.Sequential(torch.nn.Conv2d(1, 2, 3), torch.nn.AdaptiveAvgPool2d(1), torch.nn.Flatten(), torch.nn.Linear(2, 2))
+    m = train_cnn(net, X, y, seed=0, max_epochs=2)
+    assert all(p.device.type == "cpu" for p in m.parameters()) and not m.training

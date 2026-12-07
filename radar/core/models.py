@@ -73,7 +73,7 @@ def load_models(dt: DataType, n_classes: int, d: Path) -> dict:
     for n in MODEL_NAMES:
         if n == "cnn" and (d / "cnn.pt").exists():
             net = dt.build_cnn(n_classes)
-            net.load_state_dict(torch.load(d / "cnn.pt", weights_only=True))
+            net.load_state_dict(torch.load(d / "cnn.pt", map_location="cpu", weights_only=True))
             out[n] = net.eval()
         elif (d / f"{n}.joblib").exists():
             out[n] = joblib.load(d / f"{n}.joblib")

@@ -191,6 +191,21 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 
 **Why:** the team wants fast progress now, without depending on datasets, and wants real data to be a drop-in replacement. If a chosen real dataset doesn't work out, the team will pick another one, and only the loader changes.
 
+## D15. GPU when available, CPU always works *(user, 2026-12-07)*
+
+**Decision:**
+- CNNs train on `radar.core.device.device()`:
+  - `$RADAR_DEVICE` if it is set (for example `cpu` or `cuda:0`)
+  - otherwise CUDA when available
+  - otherwise the CPU
+- Training returns the model on the CPU, and saved models are always CPU tensors, loaded with `map_location="cpu"`. The app never needs a GPU.
+- For reproducibility, seeds plus `cudnn.deterministic=True` and `benchmark=False`. GPU and CPU runs may differ in the last digits, and each run records its device in `metrics.json`.
+- **Environment divergence:**
+  - `requirements.txt` stays pinned to the CPU build, torch 2.15.0.
+  - The development laptop's `.venv` replaces it with `torch==2.14.1` from `https://download.pytorch.org/whl/cu130`; 2.14.1 is the newest CUDA build for Python 3.14 at the time. The exact command is in the README.
+
+**Why:** the user has an RTX 3050 and wants local runs. The GPU makes 3-seed CNN runs fast, while rule 7 (CPU only must work) still holds.
+
 ---
 
 ## Left to the implementer
