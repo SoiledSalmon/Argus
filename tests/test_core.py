@@ -176,19 +176,7 @@ def test_sweep_and_breakdown_shapes():
 # ---- platform: run command ----
 import json
 import pandas as pd
-from fixtures_data import make_data_root
 from radar.core import run
-
-
-@pytest.fixture(scope="module")
-def quick_root(tmp_path_factory):
-    root = tmp_path_factory.mktemp("root")
-    make_data_root(root / "data")             # fixture copies of the real datasets' layouts
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("RADAR_ROOT", str(root))
-        mp.setenv("RADAR_DATA", str(root / "data"))
-        run.main(["--data", "all", "--source", "all", "--split", "all", "--seeds", "0", "1", "--quick"])
-    return root
 
 
 def test_quick_run_writes_everything(quick_root):
@@ -416,3 +404,15 @@ def test_ablation_written(quick_root):
     a = pd.read_csv(quick_root / "results" / "signal" / "synthetic" / "standard" / "ablation.csv")
     assert {"all", "only:if_track", "minus:phase_hist"} <= set(a.feature_set) and "accuracy_std" in a
     assert not (quick_root / "results" / "signal" / "synthetic" / "snr_holdout" / "ablation.csv").exists()
+
+
+def test_xgb_follows_device_policy_and_is_saved_for_cpu(monkeypatch):
+    from radar.core.classical import fit_classical
+    from radar.core.device import device
+    X, y = _toy()
+    m = build_classical(0)["xgb"]
+    assert m.get_params()["device"] == device().type and m.get_params()["max_bin"] == 64
+    fit_classical(m, X, y)
+    assert m.get_params()["device"] == "cpu"            # predictions and saved models never need a GPU
+    monkeypatch.setenv("RADAR_DEVICE", "cpu")
+    assert build_classical(0)["xgb"].get_params()["device"] == "cpu"

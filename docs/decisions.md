@@ -284,6 +284,9 @@ The **data-type interface** that `core/` and `app/` rely on provides:
   - otherwise CUDA when available
   - otherwise the CPU
 - Training returns the model on the CPU, and saved models are always CPU tensors, loaded with `map_location="cpu"`. The app never needs a GPU.
+- **XGBoost follows the same policy:** `device="cuda"` when available, with `max_bin=64`. After fitting it is switched to `device="cpu"`, so predictions and saved models never need a GPU.
+  - Measured on synthetic SAR (2,000 chips, 1,778 HOG features): 11 s instead of 66 s, at the same accuracy (0.832 vs 0.835).
+  - Without this, the 3-seed final run with ablations would take hours.
 - For reproducibility, seeds plus `cudnn.deterministic=True` and `benchmark=False`. GPU and CPU runs may differ in the last digits, and each run records its device in `metrics.json`.
 - **Environment divergence:**
   - `requirements.txt` stays pinned to the CPU build, torch 2.15.0.
