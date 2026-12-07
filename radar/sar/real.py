@@ -1,5 +1,6 @@
 """Real SAR datasets (D13), read from data/ (gitignored). Every chip comes out as (64, 64) float32 in [0, 1]."""
 import hashlib
+import re
 import warnings
 from pathlib import Path
 
@@ -59,3 +60,37 @@ def load_kaggle(root: Path) -> tuple[np.ndarray, np.ndarray, int]:
     X, y = np.stack(X), np.array(y, np.int64)
     np.savez_compressed(cache, X=X, y=y, skipped=skipped, key=key)
     return X, y, skipped
+
+
+# SAMPLE (Lewis et al., AFRL): measured MSTAR chips paired with simulated ones; depression and aspect in filenames.
+SAMPLE_URL = "https://github.com/benjaminlewis-afrl/SAMPLE_dataset_public"
+SAMPLE_CLASSES = ["2S1", "BMP2", "BTR70", "M1", "M2", "M35", "M548", "M60", "T72", "ZSU23"]
+SAMPLE_FOE = frozenset({"2S1", "BMP2", "T72", "ZSU23"})  # D6 where classes overlap; other US vehicles friend
+_SAMPLE_RE = re.compile(r"_(real|synth)_.*elevDeg_(\d+)_azCenter_(\d+)")
+
+
+def load_sample(root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
+    """root = data/sample. Returns X (N, 64, 64), y indexing SAMPLE_CLASSES, meta {aspect_deg, depression_deg,
+    synthetic (0 real / 1 simulated)} parsed from the QPM PNG filenames."""
+    base = Path(root) / "png_images" / "qpm"
+    if not base.is_dir():
+        raise _missing(Path(root), f"git clone {SAMPLE_URL} data/sample, then delete data/sample/.git and "
+                                   "data/sample/mat_files (only png_images/ is used; ~83 MB remains)")
+    X, y, asp, dep, syn = [], [], [], [], []
+    for kind in ("real", "synth"):
+        for c, name in enumerate(SAMPLE_CLASSES):
+            for f in sorted((base / kind / name.lower()).glob("*.png")):
+                m = _SAMPLE_RE.search(f.name)
+                if not m:
+                    warnings.warn(f"skipping {f.name}: no depression/aspect in its name")
+                    continue
+                a = imread(f).astype(np.float32) / 255.0
+                X.append(resize(a, (SIZE, SIZE), anti_aliasing=True).astype(np.float32))
+                y.append(c)
+                syn.append(int(m.group(1) == "synth"))
+                dep.append(float(m.group(2)))
+                asp.append(float(m.group(3)))
+    if not X:
+        raise _missing(Path(root), f"no SAMPLE PNGs under {base}; clone {SAMPLE_URL} into data/sample")
+    meta = {"aspect_deg": np.array(asp), "depression_deg": np.array(dep), "synthetic": np.array(syn, np.int64)}
+    return np.stack(X), np.array(y, np.int64), meta

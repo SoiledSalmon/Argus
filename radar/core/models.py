@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from radar.contracts import DataBundle, DataType
-from radar.core.classical import build_classical
+from radar.core.classical import build_classical, fit_classical
 from radar.core.deep import cnn_proba, train_cnn
 
 MODEL_NAMES = ("svm", "rf", "xgb", "cnn")
@@ -39,7 +39,7 @@ def train_models(dt: DataType, bundle: DataBundle, names, seed: int, cnn_epochs:
         built = build_classical(seed)
         for n in classical:
             t = time.perf_counter()
-            models[n] = built[n].fit(F, bundle.y_train)
+            models[n] = fit_classical(built[n], F, bundle.y_train)
             secs[n] = time.perf_counter() - t
     if "cnn" in names:
         t = time.perf_counter()

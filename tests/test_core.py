@@ -359,3 +359,17 @@ def test_train_cnn_returns_cpu_eval_model():
     net = torch.nn.Sequential(torch.nn.Conv2d(1, 2, 3), torch.nn.AdaptiveAvgPool2d(1), torch.nn.Flatten(), torch.nn.Linear(2, 2))
     m = train_cnn(net, X, y, seed=0, max_epochs=2)
     assert all(p.device.type == "cpu" for p in m.parameters()) and not m.training
+
+
+def test_svm_trains_when_a_class_has_fewer_than_5_samples():
+    X, y = _toy(9)                                  # 3 samples per class: default 5-fold calibration cannot split
+    from radar.core.classical import fit_classical
+    m = fit_classical(build_classical(0)["svm"], X, y)
+    assert m.predict_proba(X[:2]).shape == (2, 3)
+
+
+def test_svm_with_a_singleton_class_raises_clearly():
+    from radar.core.classical import fit_classical
+    X, y = _toy(9); y[0] = 3                        # class 3 has a single sample
+    with pytest.raises(ValueError, match="at least 2"):
+        fit_classical(build_classical(0)["svm"], X, y)

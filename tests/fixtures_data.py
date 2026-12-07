@@ -32,7 +32,7 @@ def make_kaggle_tree(root: Path, n_per_class: int = 8) -> Path:
     return Path(root)
 
 
-def make_sample_tree(root: Path, n_per_class: int = 8) -> Path:
+def make_sample_tree(root: Path, n_per_class: int = 15) -> Path:
     """root/png_images/qpm/{real,synth}/<cls>/<cls>_<kind>_A_elevDeg_<15..17>_azCenter_<10..79>_22_serial_x.png
     (128x128 uint8). Every class has depression 17 and < 17, and aspect < 45 and >= 45. Returns root."""
     rng = np.random.default_rng(1)

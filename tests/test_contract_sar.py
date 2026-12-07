@@ -115,3 +115,49 @@ def test_kaggle_missing_data_raises(tmp_path, monkeypatch):
     monkeypatch.setenv("RADAR_DATA", str(tmp_path))
     with pytest.raises(FileNotFoundError, match="mstar_kaggle8"):
         SarData().load("mstar_kaggle", seed=0)
+
+
+# ---- real source: SAMPLE (D13) and angle protocols (D12) ----
+from fixtures_data import make_sample_tree
+from radar.sar.real import SAMPLE_CLASSES, SAMPLE_FOE
+
+
+@pytest.fixture
+def sample_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_DATA", str(tmp_path))
+    return make_sample_tree(tmp_path / "sample")
+
+
+@pytest.mark.parametrize("split", ["standard", "sim2real", "aspect_holdout"])
+def test_sample_split_protocols(sample_env, split):
+    b = SarData().load("sample", seed=0, split=split)
+    mt, ms = b.meta_train, b.meta_test
+    if split == "standard":
+        assert (mt["depression_deg"] == 17).all() and (ms["depression_deg"] < 17).all()
+        assert (mt["synthetic"] == 0).all() and (ms["synthetic"] == 0).all()
+    if split == "sim2real":
+        assert (mt["synthetic"] == 1).all() and (ms["synthetic"] == 0).all()
+    if split == "aspect_holdout":
+        assert (mt["aspect_deg"] < 45).all() and (ms["aspect_deg"] >= 45).all() and (ms["synthetic"] == 0).all()
+    assert b.class_names == SAMPLE_CLASSES and b.foe_classes == SAMPLE_FOE and b.X_test_clean is None
+    assert b.X_train.shape[1:] == (64, 64) and b.X_train.dtype == np.float32 and b.X_train.max() <= 1
+    assert all(len(v) == len(b.y_train) for v in mt.values()) and all(len(v) == len(b.y_test) for v in ms.values())
+
+
+def test_synthetic_aspect_holdout_ranges():
+    b = SarData().load("synthetic", seed=0, split="aspect_holdout")
+    assert (b.meta_test["aspect_deg"] >= 180).all() and (b.meta_train["aspect_deg"] < 180).all()
+    assert b.X_test_clean is not None and b.X_test_clean.shape == b.X_test.shape
+
+
+def test_split_missing_class_raises(sample_env):
+    for f in (sample_env / "png_images" / "qpm" / "real" / "m1").glob("*elevDeg_017*"):
+        f.unlink()
+    with pytest.raises(ValueError, match="M1"):
+        SarData().load("sample", seed=0, split="standard")
+
+
+def test_sample_missing_data_raises(tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_DATA", str(tmp_path))
+    with pytest.raises(FileNotFoundError, match="SAMPLE_dataset_public"):
+        SarData().load("sample", seed=0)
