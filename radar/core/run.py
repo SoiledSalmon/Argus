@@ -153,7 +153,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--quick", action="store_true", help="tiny subsample + 2 CNN epochs, for smoke tests")
     ap.add_argument("--no-ff-direct", action="store_true", help="skip the direct Friend/Foe classifiers")
     ap.add_argument("--no-ablation", action="store_true", help="skip the feature-group ablations")
+    ap.add_argument("--final", action="store_true",
+                    help="reproduce every reported number: all data, sources and splits, seeds 0 1 2, then the report")
     a = ap.parse_args(argv)
+    if a.final:
+        if a.quick:
+            ap.error("--final and --quick are exclusive")
+        a.data, a.source, a.split, a.seeds = "all", "all", "all", [0, 1, 2]
     try:
         todo = combos(a.data, a.source, a.split)
     except ValueError as e:
@@ -170,6 +176,9 @@ def main(argv: list[str] | None = None) -> None:
             print(f"SKIP {d}/{s}/{sp}: {e}")
     if not ran:
         raise SystemExit("nothing ran: every requested source is missing its data (see SKIP lines above)")
+    if a.final:
+        from radar.core import report
+        report.main([])
 
 
 if __name__ == "__main__":

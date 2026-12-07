@@ -416,3 +416,20 @@ def test_xgb_follows_device_policy_and_is_saved_for_cpu(monkeypatch):
     assert m.get_params()["device"] == "cpu"            # predictions and saved models never need a GPU
     monkeypatch.setenv("RADAR_DEVICE", "cpu")
     assert build_classical(0)["xgb"].get_params()["device"] == "cpu"
+
+
+# ---- --final preset (spec 5.2) ----
+def test_final_expands_to_full_matrix_then_report(monkeypatch):
+    calls, reported = [], []
+    monkeypatch.setattr(run, "run_one", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr("radar.core.report.main", lambda argv=None: reported.append(True))
+    run.main(["--final"])
+    combos = {a[:3] for a in calls}
+    assert ("sar", "sample", "sim2real") in combos and ("signal", "synthetic", "snr_holdout") in combos
+    assert len(combos) == sum(len(sp) for dt in DATA_TYPES.values() for sp in dt.splits.values())
+    assert all(list(a[3]) == [0, 1, 2] for a in calls) and reported == [True]
+
+
+def test_final_and_quick_are_exclusive():
+    with pytest.raises(SystemExit):
+        run.main(["--final", "--quick"])

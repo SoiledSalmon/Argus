@@ -41,6 +41,10 @@ The synthetic data needs no download. The real SAR sources are skipped, with a m
 
 ```
 pytest                                   # contract and platform tests
-python -m radar.core.run --data all      # train, evaluate and sweep; writes models/ and results/
+python -m radar.core.run --final         # reproduce EVERY reported number: all data, sources, protocols,
+                                         # seeds 0 1 2, then figures + results/REPORT.md
+python -m radar.core.run --data sar --source sample --split sim2real --seeds 0 1 2   # one experiment
+python -m radar.core.run --data all --quick   # smoke test (writes to a temp folder)
+python -m radar.core.report              # regenerate figures and REPORT.md from saved results
 streamlit run app/app.py                 # load-only demo
 ```
