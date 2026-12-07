@@ -8,11 +8,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so `r
 import streamlit as st  # noqa: E402
 
 from radar.core import paths  # noqa: E402
+from radar.core.figures import MODEL_LABEL  # noqa: E402
 from radar.core.models import load_ff_models, load_models  # noqa: E402
 from radar.registry import DATA_TYPES  # noqa: E402
 
 FF_NOTE = ("Friend/Foe is a documented grouping of object-type classes (see docs/decisions.md D6), "
            "derived from each model's type prediction. It is not independent ground truth.")
+
+# Display names only: widget values, keys and result folders keep the raw identifiers.
+DATA_LABEL = {"sar": "SAR imagery", "signal": "Radar waveforms"}
+SOURCE_LABEL = {"synthetic": "Synthetic", "mstar_kaggle": "MSTAR (Kaggle, real)",
+                "sample": "SAMPLE (real + simulated)"}
+SPLIT_LABEL = {"standard": "Standard", "aspect_holdout": "Unseen aspect angles",
+               "sim2real": "Train simulated, test real", "snr_holdout": "Unseen SNRs"}
+COL_LABEL = {"model": "Model", "mode": "Friend/Foe from", "feature_set": "Feature set", "accuracy": "Accuracy",
+             "macro_precision": "Precision", "macro_recall": "Recall", "macro_f1": "F1",
+             "ff_accuracy": "Friend/Foe accuracy", "ff_precision": "Friend/Foe precision",
+             "ff_recall": "Friend/Foe recall", "ff_f1": "Friend/Foe F1"}
+
+
+def label(raw: str, table: dict) -> str:
+    return table.get(raw, raw)
 
 
 def _with_results(data: str) -> dict[str, list[str]]:
@@ -24,10 +40,14 @@ def _with_results(data: str) -> dict[str, list[str]]:
 
 def pick():
     """Sidebar: data type, source and split that have results. Returns (data, DataType, source, split)."""
-    data = st.sidebar.selectbox("Data type", list(DATA_TYPES), key="data")
+    data = st.sidebar.selectbox("Data type", list(DATA_TYPES), key="data", format_func=lambda v: label(v, DATA_LABEL))
     avail = _with_results(data) or {"synthetic": ["standard"]}
-    source = st.sidebar.selectbox("Source", list(avail), key=f"source_{data}")
-    split = st.sidebar.selectbox("Protocol (split)", avail[source], key=f"split_{data}_{source}")
+    source = st.sidebar.selectbox("Source", list(avail), key=f"source_{data}",
+                                  format_func=lambda v: label(v, SOURCE_LABEL))
+    split = st.sidebar.selectbox("Protocol", avail[source], key=f"split_{data}_{source}",
+                                 format_func=lambda v: label(v, SPLIT_LABEL))
+    st.sidebar.caption("Every number comes from `python -m radar.core.run --final`. "
+                       "This app only loads saved models and results.")
     return data, DATA_TYPES[data], source, split
 
 
@@ -83,7 +103,8 @@ def _ff_models(models_dir: str, data: str, stamp: tuple) -> dict:
 
 
 def fmt_mean_std(df, keys: list[str]):
-    """Columns with a *_std twin become 'mean ± std' strings; the *_std columns are dropped."""
+    """For display: columns with a *_std twin become 'mean ± std' strings (the *_std columns are dropped),
+    and model names and column headers get their readable labels."""
     out = df[keys].copy()
     for col in df.columns:
         if col in keys or col.endswith("_std"):
@@ -92,4 +113,6 @@ def fmt_mean_std(df, keys: list[str]):
             out[col] = [f"{m:.3f} ± {s:.3f}" for m, s in zip(df[col], df[f"{col}_std"])]
         else:
             out[col] = df[col].round(3)
-    return out
+    if "model" in out:
+        out["model"] = [label(m, MODEL_LABEL) for m in out["model"]]
+    return out.rename(columns=COL_LABEL)
