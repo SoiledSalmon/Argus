@@ -49,17 +49,26 @@ def ff(name: str) -> str:
     return "Foe" if name in b.foe_classes else "Friend"
 
 
-rows = []
+ffm = common.ff_models(data, source, split, seed)
+rows, top3 = [], []
 for n, m in ms.items():
     try:
         p = make_predictor(dt, n, m)(x)[0]
+        pf = make_predictor(dt, n, ffm[n])(x)[0] if n in ffm else None
     except ValueError:  # saved model was trained by an older code version (e.g. different feature count)
         st.error(f"The saved {n} model was trained by an older version of the code. "
                  f"Re-run: python -m radar.core.run --data {data} --source {source} --split {split}")
         st.stop()
     k = int(p.argmax())
     rows.append({"model": n, "predicted": b.class_names[k], "confidence": round(float(p[k]), 3),
-                 "friend/foe": ff(b.class_names[k]), "true label": b.class_names[y],
-                 "true friend/foe": ff(b.class_names[y])})
+                 "friend/foe": ff(b.class_names[k]),
+                 "direct friend/foe": "—" if pf is None else ("Foe" if pf.argmax() == 1 else "Friend"),
+                 "true label": b.class_names[y], "true friend/foe": ff(b.class_names[y])})
+    for r in np.argsort(p)[::-1][:3]:
+        top3.append({"model": n, "class": b.class_names[r], "probability": float(p[r])})
 st.dataframe(pd.DataFrame(rows), hide_index=True)
+st.caption("*friend/foe* is mapped from the predicted type; *direct friend/foe* comes from a separate classifier "
+           "trained on the grouping itself (standard protocol only).")
+st.subheader("Top-3 classes per model")
+st.bar_chart(pd.DataFrame(top3), x="class", y="probability", color="model", stack=False, horizontal=True)
 st.info(common.FF_NOTE)

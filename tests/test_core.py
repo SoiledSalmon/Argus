@@ -433,3 +433,45 @@ def test_final_expands_to_full_matrix_then_report(monkeypatch):
 def test_final_and_quick_are_exclusive():
     with pytest.raises(SystemExit):
         run.main(["--final", "--quick"])
+
+
+# ---- app exposes every result (spec 5.9) ----
+COMBOS = [("sar", "sample", "sim2real"), ("sar", "mstar_kaggle", "standard"), ("signal", "synthetic", "snr_holdout"),
+          ("sar", "synthetic", "standard")]
+
+
+@pytest.mark.parametrize("combo", COMBOS, ids=lambda c: "-".join(c))
+@pytest.mark.parametrize("page", PAGES[1:], ids=lambda p: p.name)
+def test_pages_render_every_source_split(page, combo, quick_root, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(quick_root)); monkeypatch.setenv("RADAR_DATA", str(quick_root / "data"))
+    d, s, sp = combo
+    at = AppTest.from_file(str(page), default_timeout=180).run()
+    at.sidebar.selectbox(key="data").set_value(d).run()
+    at.sidebar.selectbox(key=f"source_{d}").set_value(s).run()
+    at.sidebar.selectbox(key=f"split_{d}_{s}").set_value(sp).run()
+    assert not at.exception and not at.error
+
+
+def test_home_shows_a_card_per_source(quick_root, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(quick_root)); monkeypatch.setenv("RADAR_DATA", str(quick_root / "data"))
+    at = AppTest.from_file(str(APP / "app.py"), default_timeout=180).run()
+    text = " ".join(m.value for m in [*at.markdown, *at.subheader])
+    assert not at.exception and "mstar_kaggle" in text and "sim2real" in text and "arbitrary" in text.lower()
+
+
+def test_pages_render_without_data(quick_root, tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(quick_root)); monkeypatch.setenv("RADAR_DATA", str(tmp_path / "none"))
+    import streamlit as st
+    st.cache_resource.clear()                   # a fresh app process: no bundle cached from earlier tests
+    for page in [APP / "app.py", *PAGES[2:]]:   # Home, Compare, Robustness render from committed files
+        assert not AppTest.from_file(str(page), default_timeout=180).run().exception
+    at = AppTest.from_file(str(APP / "pages" / "1_Predict.py"), default_timeout=180).run()
+    at.sidebar.selectbox(key="source_sar").set_value("sample").run()
+    assert not at.exception and any("data" in e.value.lower() for e in [*at.error, *at.warning])
+
+
+def test_predict_shows_direct_ff_column(quick_root, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(quick_root)); monkeypatch.setenv("RADAR_DATA", str(quick_root / "data"))
+    at = AppTest.from_file(str(APP / "pages" / "1_Predict.py"), default_timeout=180).run()
+    df = at.dataframe[0].value
+    assert "direct friend/foe" in df.columns and set(df["direct friend/foe"]) <= {"Friend", "Foe"}

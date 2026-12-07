@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so `r
 import streamlit as st  # noqa: E402
 
 from radar.core import paths  # noqa: E402
-from radar.core.models import load_models  # noqa: E402
+from radar.core.models import load_ff_models, load_models  # noqa: E402
 from radar.registry import DATA_TYPES  # noqa: E402
 
 FF_NOTE = ("Friend/Foe is a documented grouping of object-type classes (see docs/decisions.md D6), "
@@ -68,3 +68,28 @@ def models(data: str, source: str, split: str, seed: int, n_classes: int) -> dic
 @st.cache_resource
 def _models(models_dir: str, data: str, n_classes: int, stamp: tuple) -> dict:
     return load_models(DATA_TYPES[data], n_classes, Path(models_dir))
+
+
+def ff_models(data: str, source: str, split: str, seed: int) -> dict:
+    """Direct Friend/Foe models of one seed ({} when the run had none, e.g. non-standard splits)."""
+    d = paths.models_dir(data, source, split, seed)
+    stamp = tuple(sorted((f.name, f.stat().st_mtime_ns) for f in (d / "ff").iterdir())) if (d / "ff").exists() else ()
+    return _ff_models(str(d), data, stamp)
+
+
+@st.cache_resource
+def _ff_models(models_dir: str, data: str, stamp: tuple) -> dict:
+    return load_ff_models(DATA_TYPES[data], Path(models_dir)) if stamp else {}
+
+
+def fmt_mean_std(df, keys: list[str]):
+    """Columns with a *_std twin become 'mean ± std' strings; the *_std columns are dropped."""
+    out = df[keys].copy()
+    for col in df.columns:
+        if col in keys or col.endswith("_std"):
+            continue
+        if f"{col}_std" in df:
+            out[col] = [f"{m:.3f} ± {s:.3f}" for m, s in zip(df[col], df[f"{col}_std"])]
+        else:
+            out[col] = df[col].round(3)
+    return out
