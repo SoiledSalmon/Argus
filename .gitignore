@@ -224,6 +224,7 @@ __marimo__/
 
 # Argus
 models/
+data/
 results/**/raw/
 .venv/
 .superpowers/
