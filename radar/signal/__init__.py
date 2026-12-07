@@ -26,7 +26,7 @@ class SignalData(DataType):
     splits = {"synthetic": ["standard", "snr_holdout"]}
     foe_note = {"synthetic": "Foe = Costas, Frank, P3, P4, T1, T3; the rest are friend. "
                              "An arbitrary grouping of waveform types (D6), not independent ground truth."}
-    feature_groups = {}
+    feature_groups = {"global": slice(0, 17), "if_track": slice(17, 33), "phase_hist": slice(33, 49)}  # signal_features
 
     def load(self, source="synthetic", seed=0, split="standard"):
         if source not in self.splits:

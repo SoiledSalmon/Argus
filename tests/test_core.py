@@ -393,3 +393,26 @@ def test_ff_direct_predicts_two_classes():
     fitted, rows = ff_direct(dt, b, ("rf", "cnn"), seed=0, cnn_epochs=1)
     assert [r["model"] for r in rows] == ["rf", "cnn"] and all(r["mode"] == "direct" for r in rows)
     assert make_predictor(dt, "cnn", fitted["cnn"])(b.X_test[:3]).shape == (3, 2)
+
+
+# ---- feature-group ablations (spec 5.7) ----
+def test_feature_groups_tile_features(dtb):
+    dt, b = dtb
+    F = dt.features(b.X_test[:2]); cols = np.zeros(F.shape[1], int)
+    for s in dt.feature_groups.values():
+        cols[s] += 1
+    assert len(dt.feature_groups) == 3 and (cols == 1).all()
+
+
+def test_ablation_rows():
+    from radar.core.ablation import ablation
+    dt = DATA_TYPES["signal"]; b = subsample(dt.load("synthetic", 0), 6, 3, seed=0)
+    rows = pd.DataFrame(ablation(dt, b, seed=0))
+    assert set(rows.feature_set) == {"all", *(f"{k}:{g}" for g in dt.feature_groups for k in ("only", "minus"))}
+    assert set(rows.model) == {"svm", "rf", "xgb"} and rows.accuracy.between(0, 1).all() and len(rows) == 7 * 3
+
+
+def test_ablation_written(quick_root):
+    a = pd.read_csv(quick_root / "results" / "signal" / "synthetic" / "standard" / "ablation.csv")
+    assert {"all", "only:if_track", "minus:phase_hist"} <= set(a.feature_set) and "accuracy_std" in a
+    assert not (quick_root / "results" / "signal" / "synthetic" / "snr_holdout" / "ablation.csv").exists()

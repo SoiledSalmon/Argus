@@ -41,7 +41,7 @@ class SarData(DataType):
                                 "follows D6 where the classes overlap; not independent ground truth.",
                 "sample": "Foe = 2S1, BMP2, T72, ZSU23; friend = BTR70, M1, M2, M35, M548, M60. An arbitrary "
                           "grouping that follows D6 where the classes overlap; not independent ground truth."}
-    feature_groups = {}
+    feature_groups = {"hog": slice(0, 1764), "glcm": slice(1764, 1772), "stats": slice(1772, 1778)}  # sar_features layout
 
     def load(self, source="synthetic", seed=0, split="standard"):
         if source not in self.splits:

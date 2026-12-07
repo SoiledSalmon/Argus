@@ -15,6 +15,7 @@ from importlib.metadata import version
 import pandas as pd
 
 from radar.core import paths
+from radar.core.ablation import ablation as run_ablation
 from radar.core.aggregate import mean_std
 from radar.core.device import device
 from radar.core.evaluate import metrics
@@ -40,7 +41,7 @@ def _versions() -> dict:
 
 
 def run_seed(data: str, source: str, split: str, seed: int, names: tuple[str, ...], quick: bool, out,
-             ff: bool = False) -> dict:
+             ff: bool = False, abl: bool = False) -> dict:
     """One seed: train, evaluate, sweep; writes out/seed<k>/ and the seed's models. Returns what aggregation needs."""
     dt = DATA_TYPES[data]
     bundle = dt.load(source, seed, split)
@@ -77,8 +78,12 @@ def run_seed(data: str, source: str, split: str, seed: int, names: tuple[str, ..
         ff_df = pd.DataFrame(derived + direct, columns=["model", "mode", *FF_COLS])
         ff_df.to_csv(sd / "ff_direct.csv", index=False)
         save_models(ff_fitted, md / "ff")
+    abl_df = None
+    if abl:
+        abl_df = pd.DataFrame(run_ablation(dt, bundle, seed), columns=["feature_set", "model", "accuracy", "macro_f1"])
+        abl_df.to_csv(sd / "ablation.csv", index=False)
     return {"bundle": bundle, "summary": summary, "rob": rob, "preds": preds, "raw": raw,
-            "added_noise": rob.attrs["added_noise"], "ff": ff_df}
+            "added_noise": rob.attrs["added_noise"], "ff": ff_df, "ablation": abl_df}
 
 
 def run_one(data: str, source: str, split: str, seeds: list[int], models: tuple[str, ...], quick: bool,
@@ -93,7 +98,8 @@ def run_one(data: str, source: str, split: str, seeds: list[int], models: tuple[
     shutil.rmtree(out, ignore_errors=True)  # no stale seeds from an earlier run with more seeds
     shutil.rmtree(paths.models_dir(data, source, split, seeds[0]).parent, ignore_errors=True)
     standard = split == "standard"  # ff-direct and ablations answer model questions, so once per source
-    runs = [run_seed(data, source, split, s, names, quick, out, ff=ff_direct and standard) for s in seeds]
+    runs = [run_seed(data, source, split, s, names, quick, out, ff=ff_direct and standard,
+                     abl=ablation and standard) for s in seeds]
 
     summary = mean_std([r["summary"] for r in runs], ["model"])
     summary.to_csv(out / "summary.csv", index=False)
@@ -101,6 +107,8 @@ def run_one(data: str, source: str, split: str, seeds: list[int], models: tuple[
     pooled_breakdown([(r["bundle"], r["preds"]) for r in runs]).to_csv(out / "breakdown.csv", index=False)
     if runs[0]["ff"] is not None:
         mean_std([r["ff"] for r in runs], ["model", "mode"]).to_csv(out / "ff_direct.csv", index=False)
+    if runs[0]["ablation"] is not None:
+        mean_std([r["ablation"] for r in runs], ["feature_set", "model"]).to_csv(out / "ablation.csv", index=False)
     b0 = runs[0]["bundle"]
     info = {"data": data, "source": source, "split": split, "seeds": list(seeds), "quick": quick,
             "class_names": b0.class_names, "foe_classes": sorted(b0.foe_classes),
