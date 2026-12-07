@@ -29,6 +29,13 @@ The CNNs then train on the GPU automatically. Set `RADAR_DEVICE=cpu` to force th
 The synthetic data needs no download. The real SAR sources are skipped, with a message, until their data is in place. Set `RADAR_DATA` to keep the data elsewhere.
 
 - **Kaggle MSTAR (`--source mstar_kaggle`):** download <https://www.kaggle.com/datasets/atreyamajumdar/mstar-dataset-8-classes> (free Kaggle login) and unzip it into `data/mstar_kaggle8/`, so that `data/mstar_kaggle8/Padded_imgs/2S1/` exists. The loader drops the duplicate `(copy)` files and the SLICY class itself (decision D13). Its first load takes about 1.5 min; after that it's cached.
+- **SAMPLE (`--source sample`; protocols `standard`, `sim2real` and `aspect_holdout`):**
+
+  ```
+  git clone https://github.com/benjaminlewis-afrl/SAMPLE_dataset_public data/sample
+  ```
+
+  Then delete `data/sample/.git` and `data/sample/mat_files/`. This takes the clone from 3 GB down to 83 MB; only `png_images/` is used.
 
 ## Commands (run from the repo root)
 
