@@ -106,8 +106,9 @@ def test_metrics_values():
 
 def test_paths_follow_env(monkeypatch, tmp_path):
     monkeypatch.setenv("RADAR_ROOT", str(tmp_path))
-    assert paths.results_dir("sar", "synthetic") == tmp_path / "results" / "sar" / "synthetic"
-    assert "python -m radar.core.run --data sar --source synthetic" in paths.run_hint("sar", "synthetic")
+    assert paths.results_dir("sar", "synthetic", "standard") == tmp_path / "results" / "sar" / "synthetic" / "standard"
+    assert paths.models_dir("sar", "sample", "sim2real", 2) == tmp_path / "models" / "sar" / "sample" / "sim2real" / "seed2"
+    assert "python -m radar.core.run --data sar --source sample --split sim2real" in paths.run_hint("sar", "sample", "sim2real")
 
 
 # ---- platform: classical models and CNN loop ----
@@ -173,6 +174,7 @@ def test_sweep_and_breakdown_shapes():
 
 
 # ---- platform: run command ----
+import json
 import pandas as pd
 from radar.core import run
 
@@ -182,27 +184,56 @@ def quick_root(tmp_path_factory):
     root = tmp_path_factory.mktemp("root")
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("RADAR_ROOT", str(root))
-        run.main(["--data", "all", "--quick"])
+        run.main(["--data", "all", "--source", "all", "--split", "all", "--seeds", "0", "1", "--quick"])
     return root
 
 
 def test_quick_run_writes_everything(quick_root):
     for d in DATA_TYPES:
-        r = quick_root / "results" / d / "synthetic"
+        r = quick_root / "results" / d / "synthetic" / "standard"
         s = pd.read_csv(r / "summary.csv")
         assert s.model.tolist() == ["svm", "rf", "xgb", "cnn"] and s.accuracy.between(0, 1).all()
-        assert len(pd.read_csv(r / "robustness.csv")) == 4 * len(DATA_TYPES[d].levels)
-        assert (r / "breakdown.csv").exists() and (r / "raw" / "metrics.json").exists()
-        assert (quick_root / "models" / d / "synthetic" / "cnn.pt").exists()
+        assert "accuracy_std" in s and (s.accuracy_std >= 0).all()
+        rob = pd.read_csv(r / "robustness.csv")
+        assert len(rob) == 4 * len(DATA_TYPES[d].levels) and "accuracy_std" in rob
+        assert (r / "breakdown.csv").exists() and (r / "seed0" / "raw" / "metrics.json").exists()
+        assert (r / "seed0" / "summary.csv").exists() and (r / "seed1" / "summary.csv").exists()
+        info = json.loads((r / "metrics.json").read_text())
+        assert info["seeds"] == [0, 1] and set(info["cm"]) == {"svm", "rf", "xgb", "cnn"}
+        assert info["class_names"] and info["source_note"] and "arbitrary" in info["foe_note"].lower()
+        assert info["device"] and info["git_commit"] and "torch" in info["versions"]
+        assert (quick_root / "models" / d / "synthetic" / "standard" / "seed0" / "cnn.pt").exists()
+        assert (quick_root / "models" / d / "synthetic" / "standard" / "seed1" / "cnn.pt").exists()
+
+
+def test_rerun_with_fewer_seeds_leaves_no_stale_seed(tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(tmp_path))
+    run.main(["--data", "sar", "--models", "svm", "--seeds", "0", "1", "--quick"])
+    run.main(["--data", "sar", "--models", "svm", "--seeds", "0", "--quick"])
+    r = tmp_path / "results" / "sar" / "synthetic" / "standard"
+    assert not (r / "seed1").exists() and not (tmp_path / "models" / "sar" / "synthetic" / "standard" / "seed1").exists()
+
+
+def test_missing_data_is_skipped_not_fatal(tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(tmp_path)); monkeypatch.setenv("RADAR_DATA", str(tmp_path / "nodata"))
+    run.main(["--data", "sar", "--source", "all", "--models", "svm", "--quick"])  # synthetic runs; real sources skip
+    assert (tmp_path / "results" / "sar" / "synthetic" / "standard" / "metrics.json").exists()
+
+
+def test_unknown_split_on_cli_is_an_error(tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(tmp_path))
+    with pytest.raises(SystemExit):
+        run.main(["--data", "sar", "--split", "bogus", "--quick"])
 
 
 def test_model_subset_writes_only_those(tmp_path, monkeypatch):
     monkeypatch.setenv("RADAR_ROOT", str(tmp_path))
     run.main(["--data", "sar", "--models", "svm", "cnn", "--quick"])
-    assert pd.read_csv(tmp_path / "results" / "sar" / "synthetic" / "summary.csv").model.tolist() == ["svm", "cnn"]
+    assert pd.read_csv(tmp_path / "results" / "sar" / "synthetic" / "standard" / "summary.csv").model.tolist() == ["svm", "cnn"]
 
 
 # ---- app: every page renders after a run, and shows the run command when nothing is saved ----
+import shutil
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
@@ -219,6 +250,15 @@ def test_pages_render_after_run(page, quick_root, monkeypatch):
     monkeypatch.setenv("RADAR_ROOT", str(quick_root))
     at = AppTest.from_file(str(page), default_timeout=120).run()
     assert not at.exception
+
+
+def test_pick_ignores_dirs_without_metrics(quick_root, tmp_path, monkeypatch):
+    root = tmp_path / "root"; shutil.copytree(quick_root, root)
+    (root / "results" / "sar" / "stale").mkdir()              # old-layout folder: no metrics.json anywhere
+    (root / "results" / "sar" / "stale" / "summary.csv").write_text("model,accuracy\nsvm,0.5\n")
+    monkeypatch.setenv("RADAR_ROOT", str(root))
+    at = AppTest.from_file(str(APP / "pages" / "2_Compare_Models.py"), default_timeout=120).run()
+    assert not at.exception and "stale" not in at.sidebar.selectbox(key="source_sar").options
 
 
 @pytest.mark.parametrize("page", PAGES[1:], ids=lambda p: p.name)
@@ -265,7 +305,7 @@ def test_predict_shows_run_hint_for_mismatched_model(quick_root, tmp_path, monke
     from sklearn.linear_model import LogisticRegression
     import joblib
     stale = LogisticRegression().fit(np.random.default_rng(0).normal(size=(20, 3)), np.arange(20) % 10)  # trained on 3 features: an older code version
-    joblib.dump(stale, root / "models" / "sar" / "synthetic" / "svm.joblib")
+    joblib.dump(stale, root / "models" / "sar" / "synthetic" / "standard" / "seed0" / "svm.joblib")
     monkeypatch.setenv("RADAR_ROOT", str(root))
     at = AppTest.from_file(str(APP / "pages" / "1_Predict.py"), default_timeout=120).run()
     assert not at.exception and any("radar.core.run" in e.value for e in at.error)
@@ -277,7 +317,7 @@ def test_app_picks_up_models_from_a_new_run(quick_root, tmp_path, monkeypatch):
     monkeypatch.setenv("RADAR_ROOT", str(root))
     page = str(APP / "pages" / "1_Predict.py")
     assert len(AppTest.from_file(page, default_timeout=120).run().dataframe[0].value) == 4
-    (root / "models" / "sar" / "synthetic" / "svm.joblib").unlink()  # what a `--models rf xgb cnn` re-run leaves
+    (root / "models" / "sar" / "synthetic" / "standard" / "seed0" / "svm.joblib").unlink()  # what a `--models rf xgb cnn` re-run leaves
     assert len(AppTest.from_file(page, default_timeout=120).run().dataframe[0].value) == 3
 
 

@@ -9,10 +9,10 @@ import streamlit as st  # noqa: E402
 from radar.core import paths  # noqa: E402
 
 st.title("Robustness")
-data, dt, source = common.pick()
-info = common.run_info(data, source)
-f = paths.results_dir(data, source) / "robustness.csv"
-common.require(f, data, source)
+data, dt, source, split = common.pick()
+info = common.run_info(data, source, split)
+f = paths.results_dir(data, source, split) / "robustness.csv"
+common.require(f, data, source, split)
 r = pd.read_csv(f)
 
 metric = st.radio("Metric", ["accuracy", "ff_accuracy"], horizontal=True)
@@ -20,7 +20,7 @@ x_label = info["perturbation"] + (" (added noise)" if info["added_noise"] else "
 st.subheader(f"{metric} vs {x_label}")
 st.line_chart(r.pivot(index="level", columns="model", values=metric), x_label=x_label, y_label=metric)
 
-bd_file = paths.results_dir(data, source) / "breakdown.csv"
+bd_file = paths.results_dir(data, source, split) / "breakdown.csv"
 bd = pd.read_csv(bd_file) if bd_file.exists() else pd.DataFrame()
 if bd.empty:
     st.caption("No per-sample metadata to break results down by.")

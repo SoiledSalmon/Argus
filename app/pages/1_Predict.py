@@ -11,17 +11,20 @@ from radar.core import paths  # noqa: E402
 from radar.core.models import make_predictor  # noqa: E402
 
 st.title("Predict")
-data, dt, source = common.pick()
-info = common.run_info(data, source)
-b = common.bundle(data, source, info["seed"])
-ms = common.models(str(paths.models_dir(data, source)), data, len(b.class_names))
+data, dt, source, split = common.pick()
+info = common.run_info(data, source, split)
+seed = info["seeds"][0]
+b = common.bundle(data, source, split, seed)
+if b is None:
+    st.stop()
+ms = common.models(data, source, split, seed, len(b.class_names))
 if not ms:
-    st.error(paths.run_hint(data, source))
+    st.error(paths.run_hint(data, source, split))
     st.stop()
 
 mode = st.radio("Sample", ["Random test sample", "Generate class C at level L"], horizontal=True)
 if mode == "Random test sample":
-    key = f"idx_{data}_{source}"
+    key = f"idx_{data}_{source}_{split}"
     if key not in st.session_state or st.button("Pick another sample"):
         st.session_state[key] = int(np.random.default_rng().integers(len(b.y_test)))
     i = st.session_state[key]
@@ -52,7 +55,7 @@ for n, m in ms.items():
         p = make_predictor(dt, n, m)(x)[0]
     except ValueError:  # saved model was trained by an older code version (e.g. different feature count)
         st.error(f"The saved {n} model was trained by an older version of the code. "
-                 f"Re-run: python -m radar.core.run --data {data} --source {source}")
+                 f"Re-run: python -m radar.core.run --data {data} --source {source} --split {split}")
         st.stop()
     k = int(p.argmax())
     rows.append({"model": n, "predicted": b.class_names[k], "confidence": round(float(p[k]), 3),

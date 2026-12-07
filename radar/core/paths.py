@@ -9,13 +9,13 @@ def root() -> Path:
     return Path(os.environ.get("RADAR_ROOT", _REPO))
 
 
-def results_dir(data: str, source: str) -> Path:
-    return root() / "results" / data / source
+def results_dir(data: str, source: str, split: str = "standard") -> Path:
+    return root() / "results" / data / source / split
 
 
-def models_dir(data: str, source: str) -> Path:
-    return root() / "models" / data / source
+def models_dir(data: str, source: str, split: str = "standard", seed: int = 0) -> Path:
+    return root() / "models" / data / source / split / f"seed{seed}"
 
 
-def run_hint(data: str, source: str) -> str:
-    return f"No saved results yet. Run: python -m radar.core.run --data {data} --source {source}"
+def run_hint(data: str, source: str, split: str = "standard") -> str:
+    return f"No saved results yet. Run: python -m radar.core.run --data {data} --source {source} --split {split}"
