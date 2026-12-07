@@ -176,14 +176,17 @@ def test_sweep_and_breakdown_shapes():
 # ---- platform: run command ----
 import json
 import pandas as pd
+from fixtures_data import make_data_root
 from radar.core import run
 
 
 @pytest.fixture(scope="module")
 def quick_root(tmp_path_factory):
     root = tmp_path_factory.mktemp("root")
+    make_data_root(root / "data")             # fixture copies of the real datasets' layouts
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("RADAR_ROOT", str(root))
+        mp.setenv("RADAR_DATA", str(root / "data"))
         run.main(["--data", "all", "--source", "all", "--split", "all", "--seeds", "0", "1", "--quick"])
     return root
 
@@ -214,10 +217,22 @@ def test_rerun_with_fewer_seeds_leaves_no_stale_seed(tmp_path, monkeypatch):
     assert not (r / "seed1").exists() and not (tmp_path / "models" / "sar" / "synthetic" / "standard" / "seed1").exists()
 
 
-def test_missing_data_is_skipped_not_fatal(tmp_path, monkeypatch):
+def test_missing_data_is_skipped_not_fatal(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("RADAR_ROOT", str(tmp_path)); monkeypatch.setenv("RADAR_DATA", str(tmp_path / "nodata"))
     run.main(["--data", "sar", "--source", "all", "--models", "svm", "--quick"])  # synthetic runs; real sources skip
     assert (tmp_path / "results" / "sar" / "synthetic" / "standard" / "metrics.json").exists()
+    assert "SKIP sar/mstar_kaggle/standard" in capsys.readouterr().out
+
+
+def test_nothing_ran_exits_nonzero(tmp_path, monkeypatch):
+    monkeypatch.setenv("RADAR_ROOT", str(tmp_path)); monkeypatch.setenv("RADAR_DATA", str(tmp_path / "nodata"))
+    with pytest.raises(SystemExit, match="nothing ran"):
+        run.main(["--data", "sar", "--source", "mstar_kaggle", "--quick"])
+
+
+def test_quick_run_covers_real_sources(quick_root):
+    info = json.loads((quick_root / "results" / "sar" / "mstar_kaggle" / "standard" / "metrics.json").read_text())
+    assert info["class_names"][0] == "2S1" and info["added_noise"] is True
 
 
 def test_unknown_split_on_cli_is_an_error(tmp_path, monkeypatch):

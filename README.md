@@ -24,6 +24,12 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   
 
 The CNNs then train on the GPU automatically. Set `RADAR_DEVICE=cpu` to force the CPU. Models are always saved for the CPU, so the demo app never needs a GPU (decision D15).
 
+## Data (real datasets; gitignored under `data/`)
+
+The synthetic data needs no download. The real SAR sources are skipped, with a message, until their data is in place. Set `RADAR_DATA` to keep the data elsewhere.
+
+- **Kaggle MSTAR (`--source mstar_kaggle`):** download <https://www.kaggle.com/datasets/atreyamajumdar/mstar-dataset-8-classes> (free Kaggle login) and unzip it into `data/mstar_kaggle8/`, so that `data/mstar_kaggle8/Padded_imgs/2S1/` exists. The loader drops the duplicate `(copy)` files and the SLICY class itself (decision D13). Its first load takes about 1.5 min; after that it's cached.
+
 ## Commands (run from the repo root)
 
 ```

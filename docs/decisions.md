@@ -215,6 +215,26 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 
 ---
 
+## D13. Real SAR sources *(user, 2026-12-07)*
+
+**Kaggle MSTAR (`mstar_kaggle`):**
+- **Source:** <https://www.kaggle.com/datasets/atreyamajumdar/mstar-dataset-8-classes> (needs a Kaggle login), unzipped into `data/mstar_kaggle8/` so that `Padded_imgs/<CLASS>/*.JPG` exists. It is 368×368 RGB JPEGs, 469 MB.
+- **Cleaning:**
+  - The 2,047 `* (copy).JPG` files are dropped. They are byte-exact duplicates that pad out BTR_60, T62 and ZIL131, and they would leak across train and test.
+  - MD5 deduplication is a second guard.
+  - Unreadable files are skipped with a warning and counted in the source note.
+- **SLICY is dropped.** It's a calibration reflector, not a vehicle, and its chips are visibly lower-resolution, so a model could recognise it from image quality alone. That leaves 6,149 chips in 7 classes: 2S1 1164, BRDM_2 1415, BTR_60 451, D7 573, T62 572, ZIL131 573, ZSU_23_4 1401.
+- **Preprocessing:** grey channel, centre 50% crop (the target stays inside it, checked visually per class), resized to 64×64, scaled to [0, 1].
+  - The preprocessed array is cached in `data/mstar_kaggle8/.argus_cache.npz`, keyed by the file list. The first load takes about 85 s, a cached one under 1 s.
+- **Split:** `standard`, stratified 75/25 and seeded. There's no angle metadata, so no angle protocols. Noise robustness is "added noise" on top of the real chips (D9).
+- **Friend/Foe:** T62, ZSU_23_4 and 2S1 are foe; the rest are friend. This follows D6 where the classes overlap, and it's arbitrary.
+- **Known caveat for the report:** MSTAR backgrounds differ in brightness by class, a known acquisition bias. The JPEG version is also upscaled and compressed.
+
+**Rejected:**
+- IEEE DataPort's 10-class MSTAR, which needs a subscription.
+
+---
+
 ## D15. GPU when available, CPU always works *(user, 2026-12-07)*
 
 **Decision:**
