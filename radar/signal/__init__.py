@@ -24,7 +24,7 @@ class SignalData(DataType):
     perturbation = "SNR (dB)"
     levels = [-10, -5, 0, 5, 10, 15, 20]
     splits = {"synthetic": ["standard"]}
-    foe_note = {"synthetic": "Foe = Costas, Frank, P3, P4; the rest are friend. "
+    foe_note = {"synthetic": "Foe = Costas, Frank, P3, P4, T1, T3; the rest are friend. "
                              "An arbitrary grouping of waveform types (D6), not independent ground truth."}
     feature_groups = {}
 

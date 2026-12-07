@@ -3,8 +3,8 @@ import math
 
 import numpy as np
 
-CLASS_NAMES = ["LFM", "Costas", "Barker", "Frank", "P1", "P2", "P3", "P4"]
-FOE = frozenset({"Costas", "Frank", "P3", "P4"})
+CLASS_NAMES = ["LFM", "Costas", "Barker", "Frank", "P1", "P2", "P3", "P4", "T1", "T2", "T3", "T4"]
+FOE = frozenset({"Costas", "Frank", "P3", "P4", "T1", "T3"})
 N_SAMPLES = 1024
 _BARKER = {7: "+++--+-", 11: "+++---+--+-", 13: "+++++--++-+-+"}
 
@@ -29,6 +29,23 @@ def polyphase_phases(cls: str, n_chips: int) -> np.ndarray:
     raise ValueError(cls)
 
 
+def t_code_phase(cls: str, L: int, k: int, n: int, rng: np.random.Generator) -> np.ndarray:
+    """Polytime (T1-T4) phase codes as in the DeepRadar/Kong et al. tables: k segments, n phase states, so every
+    phase is a multiple of 2*pi/n. T3/T4 draw their frequency deviation (cycles/sample) from rng."""
+    t, T = np.arange(L, dtype=float), float(L)
+    j = np.floor(k * t / T)
+    if cls == "T1":
+        q = np.floor((k * t - j * T) * j * n / T)
+    elif cls == "T2":
+        q = np.floor((k * t - j * T) * (2 * j - k + 1) * n / (2 * T))
+    elif cls in ("T3", "T4"):
+        df = rng.uniform(0.05, 0.3)
+        q = np.floor(n * df * t ** 2 / (2 * T) - (n * df * t / 2 if cls == "T4" else 0))
+    else:
+        raise ValueError(cls)
+    return np.mod(2 * np.pi / n * q, 2 * np.pi)
+
+
 def _primitive_root(p: int, rng) -> int:
     roots = [g for g in range(2, p) if len({pow(g, e, p) for e in range(1, p)}) == p - 1]
     return int(rng.choice(roots))
@@ -48,6 +65,9 @@ def _pulse(cls: str, rng) -> np.ndarray:
         f = -B / 2 + hops / p * B
         t = np.arange(chip)
         return np.concatenate([np.exp(2j * np.pi * fi * t) for fi in f])
+    if cls in ("T1", "T2", "T3", "T4"):
+        L = int(rng.integers(256, 897))
+        return np.exp(1j * t_code_phase(cls, L, int(rng.choice([4, 5, 6])), int(rng.integers(2, 7)), rng))
     chip = int(rng.integers(8, 21))
     if cls == "Barker":
         code = _BARKER[int(rng.choice([7, 11, 13]))]
