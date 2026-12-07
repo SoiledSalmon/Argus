@@ -347,3 +347,4 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 - 2026-12-07: The Kaggle chips are cropped to their centre 50% before resizing to 64. Every class's target sits inside the crop (checked visually).
 - 2026-12-07: Direct Friend/Foe and the ablations run on the `standard` protocol only. They answer model questions, not protocol questions, and this saves about half the final-run time.
 - 2026-12-07: XGBoost uses `max_bin=64` and the GPU when available (D15): 6× faster at the same accuracy.
+- 2026-12-08: SVM calibration folds are shuffled (`StratifiedKFold(shuffle=True, random_state=0)`). Every loader returns rows ordered by class, so sklearn's default unshuffled folds held out whole object classes. On the binary Friend/Foe task that inverted the Platt sigmoid: the direct SVM scored 0.27 on synthetic SAR, against 0.74 after the fix. All numbers were regenerated with `--final` after the fix.

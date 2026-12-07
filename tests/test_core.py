@@ -456,7 +456,7 @@ def test_home_shows_a_card_per_source(quick_root, monkeypatch):
     monkeypatch.setenv("RADAR_ROOT", str(quick_root)); monkeypatch.setenv("RADAR_DATA", str(quick_root / "data"))
     at = AppTest.from_file(str(APP / "app.py"), default_timeout=180).run()
     text = " ".join(m.value for m in [*at.markdown, *at.subheader])
-    assert not at.exception and "mstar_kaggle" in text and "sim2real" in text and "arbitrary" in text.lower()
+    assert not at.exception and "MSTAR (Kaggle" in text and "sim2real" in text and "arbitrary" in text.lower()
 
 
 def test_pages_render_without_data(quick_root, tmp_path, monkeypatch):
@@ -475,3 +475,17 @@ def test_predict_shows_direct_ff_column(quick_root, monkeypatch):
     at = AppTest.from_file(str(APP / "pages" / "1_Predict.py"), default_timeout=180).run()
     df = at.dataframe[0].value
     assert "direct friend/foe" in df.columns and set(df["direct friend/foe"]) <= {"Friend", "Foe"}
+
+
+def test_svm_calibration_is_not_inverted_on_class_ordered_grouped_labels():
+    # Friend/Foe-style labels: each binary class is a union of object classes (10 clusters on a circle, labels
+    # alternating), and rows come ordered by object class, as every loader returns them. Unshuffled calibration
+    # folds then hold out whole clusters whose neighbours carry the other label, and the sigmoid flips
+    # (accuracy 0.0025 before the fix; the raw SVC scores 0.9975).
+    from radar.core.classical import build_classical, fit_classical
+    rng = np.random.default_rng(0)
+    F = np.concatenate([[np.cos(t) * 4, np.sin(t) * 4] + rng.normal(0, 0.3, (40, 2)) for t in np.arange(10) * np.pi / 5])
+    y = np.repeat([0, 1] * 5, 40)
+    m = build_classical(0)["svm"]
+    fit_classical(m, F, y)
+    assert (m.predict(F) == y).mean() > 0.95
