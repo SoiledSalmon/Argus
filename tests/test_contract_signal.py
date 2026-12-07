@@ -96,3 +96,24 @@ def test_t_codes_differ_and_are_phase_quantised():
         q = np.mod(p * 4 / (2 * np.pi), 1)
         assert np.allclose(np.minimum(q, 1 - q), 0, atol=1e-9)   # every phase is a multiple of 2*pi/n
         assert len(np.unique(np.round(p, 9))) > 1
+
+
+def test_impairments_change_signal_and_stay_finite():
+    from radar.signal.impairments import impair
+    x = generate("LFM", np.random.default_rng(0)).astype(np.complex128)
+    y = impair(x, np.random.default_rng(1))
+    assert y.shape == x.shape and np.isfinite(y).all() and not np.allclose(x, y)
+    assert np.array_equal(y, impair(x, np.random.default_rng(1)))          # deterministic for a seed
+
+
+def test_generated_signals_carry_impairments():
+    # an ideal pulse leaves exact zeros in the 1024-sample window around it; DC offset and multipath fill them
+    for c in ("LFM", "Barker", "T2"):
+        x = generate(c, np.random.default_rng(0))
+        assert (np.abs(x) == 0).sum() == 0
+
+
+def test_snr_holdout_train_range():
+    b = SignalData().load("synthetic", seed=0, split="snr_holdout")
+    assert (b.meta_train["snr_db"] >= 5).all() and b.meta_test["snr_db"].min() < 0
+    assert b.X_test_clean is not None and "DeepRadar" in b.source_note

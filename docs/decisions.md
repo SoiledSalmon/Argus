@@ -252,6 +252,30 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 
 ---
 
+## D14. Signal realism: the DeepRadar protocol, T-codes, receiver impairments *(user, 2026-12-07)*
+
+**Decision:**
+- The signals stay generated: the public DeepRadar set is 12 GB, which is too large. The generator now follows the **DeepRadar protocol** (arXiv 2305.03192), and the app and report say so plainly:
+  - LPI modulation classes with randomised pulse parameters
+  - 1024 complex samples
+  - SNR −10 to +20 dB
+- **Classes:** T1–T4 polytime codes are added, making 12. Each has k ∈ {4, 5, 6} segments and n ∈ {2, …, 6} phase states; T3 and T4 draw Δf ∈ U(0.05, 0.3) cycles/sample; the pulse is 256–896 samples. **Foe** adds T1 and T3: Costas, Frank, P3, P4, T1, T3. This is an arbitrary grouping (D6).
+- **Receiver impairments** are applied to every generated signal before AWGN:
+  - oscillator phase noise: a random walk with per-sample σ ∈ U(0, 0.01) rad
+  - 2–3-tap multipath: delays 1–10 samples, gains 0.1–0.4, random phase
+  - IQ imbalance: gain up to 10%, phase up to 5°
+  - DC offset: up to 0.05
+  - The noise-free test copy therefore means "impaired, no AWGN". The robustness sweep varies AWGN only, so SNR stays exact.
+- **New protocol `snr_holdout`:** train only at SNR 5–20 dB, test across −10 to +20 dB. Does a model trained in good conditions survive bad ones?
+
+**Why:** the evaluators should see benchmark-grade signals, not ideal math, and the exact-SNR control that the robustness study (D9) relies on must be kept.
+
+**Rejected:**
+- DeepRadar itself (12 GB).
+- RadarML (unknown size and format, no time to vet).
+
+---
+
 ## D15. GPU when available, CPU always works *(user, 2026-12-07)*
 
 **Decision:**

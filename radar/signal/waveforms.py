@@ -3,6 +3,8 @@ import math
 
 import numpy as np
 
+from radar.signal.impairments import impair
+
 CLASS_NAMES = ["LFM", "Costas", "Barker", "Frank", "P1", "P2", "P3", "P4", "T1", "T2", "T3", "T4"]
 FOE = frozenset({"Costas", "Frank", "P3", "P4", "T1", "T3"})
 N_SAMPLES = 1024
@@ -82,13 +84,14 @@ def _pulse(cls: str, rng) -> np.ndarray:
 
 
 def generate(cls: str, rng: np.random.Generator) -> np.ndarray:
-    """One clean sample: (N_SAMPLES,) complex64, unit average power."""
+    """One sample without AWGN: (N_SAMPLES,) complex64, unit average power, receiver impairments applied (D14)."""
     pulse = _pulse(cls, rng)
     n = np.arange(len(pulse))
     pulse = pulse * np.exp(1j * (2 * np.pi * rng.uniform(-0.1, 0.1) * n + rng.uniform(0, 2 * np.pi)))
     delay = int(rng.integers(0, min(128, N_SAMPLES - len(pulse)) + 1))
     x = np.zeros(N_SAMPLES, np.complex128)
     x[delay:delay + len(pulse)] = pulse
+    x = impair(x, rng)
     return (x / np.sqrt(np.mean(np.abs(x) ** 2))).astype(np.complex64)
 
 

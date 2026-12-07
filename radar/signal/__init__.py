@@ -12,10 +12,10 @@ TRAIN_PER_CLASS, TEST_PER_CLASS = 300, 100
 SNR_RANGE = (-10.0, 20.0)  # dB, train and test (D4); the sweep re-noises clean test copies at exact levels
 
 
-def _split(per_class: int, rng: np.random.Generator):
+def _split(per_class: int, rng: np.random.Generator, snr_range=SNR_RANGE):
     y = np.repeat(np.arange(len(CLASS_NAMES)), per_class).astype(np.int64)
     clean = make_clean(y, rng)
-    snr = rng.uniform(*SNR_RANGE, len(y))
+    snr = rng.uniform(*snr_range, len(y))
     return y, snr, clean, add_awgn(clean, snr, rng)
 
 
@@ -23,7 +23,7 @@ class SignalData(DataType):
     name = "signal"
     perturbation = "SNR (dB)"
     levels = [-10, -5, 0, 5, 10, 15, 20]
-    splits = {"synthetic": ["standard"]}
+    splits = {"synthetic": ["standard", "snr_holdout"]}
     foe_note = {"synthetic": "Foe = Costas, Frank, P3, P4, T1, T3; the rest are friend. "
                              "An arbitrary grouping of waveform types (D6), not independent ground truth."}
     feature_groups = {}
@@ -34,12 +34,18 @@ class SignalData(DataType):
         if split not in self.splits[source]:
             raise ValueError(f"signal source {source!r} has no split {split!r}; known: {self.splits[source]}")
         r_tr, r_te = np.random.default_rng(seed).spawn(2)
-        y_tr, _, _, X_tr = _split(TRAIN_PER_CLASS, r_tr)
+        hold = split == "snr_holdout"  # train only in good conditions, test across the whole range
+        y_tr, snr_tr, _, X_tr = _split(TRAIN_PER_CLASS, r_tr, (5.0, SNR_RANGE[1]) if hold else SNR_RANGE)
         y_te, snr_te, clean_te, X_te = _split(TEST_PER_CLASS, r_te)
+        protocol = (f"SNR holdout: train at 5 to {SNR_RANGE[1]:g} dB, test at {SNR_RANGE[0]:g} to {SNR_RANGE[1]:g} dB"
+                    if hold else f"train and test at SNR {SNR_RANGE[0]:g} to {SNR_RANGE[1]:g} dB")
         return DataBundle(X_tr, y_tr, X_te, y_te, list(CLASS_NAMES), FOE, X_test_clean=clean_te,
-                          meta_test={"snr_db": snr_te},
-                          source_note=f"Generated radar waveforms: {TRAIN_PER_CLASS}/{TEST_PER_CLASS} per class "
-                                      f"train/test, SNR {SNR_RANGE[0]:g} to {SNR_RANGE[1]:g} dB (D4).")
+                          meta_test={"snr_db": snr_te}, meta_train={"snr_db": snr_tr},
+                          source_note=f"Generated radar waveforms following the DeepRadar protocol (arXiv 2305.03192): "
+                                      f"{len(CLASS_NAMES)} LPI modulation classes, {TRAIN_PER_CLASS}/{TEST_PER_CLASS} "
+                                      "per class train/test, 1024 complex samples, randomised pulse parameters, with "
+                                      "receiver impairments (phase noise, multipath, IQ imbalance, DC offset) and "
+                                      f"AWGN; {protocol}. Generated, not recorded (D4, D14).")
 
     def features(self, X):
         return signal_features(X)
