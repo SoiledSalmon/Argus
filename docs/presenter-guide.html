@@ -11,7 +11,7 @@
   body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.36; color: #1d2430; margin: 0; }
   h1 { font-size: 24pt; margin: 0 0 4pt; color: #1F5F8B; letter-spacing: -0.3pt; }
   h2 { font-size: 15pt; color: #1F5F8B; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #1F5F8B; }
-  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #12324a; }
+  h3, h2.minor { font-size: 11.5pt; border: 0; padding: 0; margin: 12pt 0 4pt; color: #12324a; }
   p { margin: 0 0 6pt; }
   ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
   li { margin-bottom: 2pt; }
@@ -53,7 +53,7 @@ and by Friend/Foe, from SAR images and from raw waveforms. The CNN beats the cla
 open problem is <b>moving from simulated to real data</b>, which our pipeline measures directly.
 </div>
 
-<h3>How to use this guide</h3>
+<h2 class="minor">How to use this guide</h2>
 <ul>
   <li>Pages 1&ndash;2: what the project is, in words you can say out loud.</li>
   <li>Pages 3&ndash;4: the numbers and the figures to point at.</li>
@@ -61,7 +61,7 @@ open problem is <b>moving from simulated to real data</b>, which our pipeline me
   <li>Page 7: likely questions, honest limits, and what to do if something breaks.</li>
 </ul>
 
-<h3>Who presents what (suggested; swap freely, but agree before 9:00)</h3>
+<h2 class="minor">Who presents what (suggested; swap freely, but agree before 9:00)</h2>
 <table>
   <tr><th>Part</th><th>Time</th><th>Presenter</th><th>Covers</th></tr>
   <tr><td>Intro + Overview page</td><td class="n">1 min 15 s</td><td>Ananth (drives the laptop throughout)</td><td>Problem, two input types, four datasets, Friend/Foe note, one-command reproducibility</td></tr>
@@ -71,7 +71,7 @@ open problem is <b>moving from simulated to real data</b>, which our pipeline me
 </table>
 <p class="small">The driver clicks; the speaker talks. If you are speaking, say "next, please" instead of reaching for the mouse.</p>
 
-<h3>Before the judges arrive (10 minutes)</h3>
+<h2 class="minor">Before the judges arrive (10 minutes)</h2>
 <ul class="check">
   <li>Laptop on charger; sleep disabled; notifications off.</li>
   <li>In the repo folder: <code>.venv\Scripts\streamlit run app/app.py</code>, then open <code>http://localhost:8501</code>.</li>
