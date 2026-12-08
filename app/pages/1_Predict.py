@@ -92,5 +92,5 @@ with right:
         row=alt.Row("model:N", title=None, sort=[MODEL_LABEL.get(k, k) for k in keys],
                     header=alt.Header(labelAngle=0, labelAlign="left", labelFontWeight="bold")),
         tooltip=["model", "class", alt.Tooltip("probability:Q", format=".3f")],
-    ).properties(height=72), width="stretch")
+    ).properties(height=72).resolve_scale(y="independent"), width="stretch")  # each model: its own top-3 labels
 st.info(common.FF_NOTE, icon=":material/info:")
