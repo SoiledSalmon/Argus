@@ -33,14 +33,14 @@
  "n_train": 791,
  "n_test": 554,
  "device": "cuda",
- "git_commit": "61447513962aa8a73f8901edae322295c6cd01b0",
+ "git_commit": "1421ad89777a6355e8ab688285ecc91e2beef078",
  "versions": {
   "torch": "2.14.1+cu130",
   "scikit-learn": "1.9.1",
   "xgboost": "3.4.1",
   "numpy": "2.5.5"
  },
- "wall_seconds": 144.59853019999719,
+ "wall_seconds": 146.33118500000273,
  "cm": {
   "svm": [
    [

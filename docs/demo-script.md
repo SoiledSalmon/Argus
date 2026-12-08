@@ -35,7 +35,7 @@ The app only loads saved models and results. Nothing trains live, so nothing can
 
 - **Summary table:** "Mean ± std over three seeds. The CNN leads on every real source."
 - **Confusion matrices:** pick the CNN. "The errors sit between visually similar vehicles."
-- **Friend/Foe, derived vs direct:** "Mapping the predicted type to Friend/Foe beats training a classifier on Friend/Foe directly. Each side is a mix of very different vehicles, so the type model holds more information."
+- **Friend/Foe, derived vs direct:** "Mapping the predicted type to Friend/Foe mostly matches or beats training a classifier on Friend/Foe directly, often by a wide margin on SAR. Each side is a mix of very different vehicles, so the type model holds more information. Direct wins only narrowly: the CNN on Kaggle MSTAR and the SVM on waveforms."
 - Switch the source to *Synthetic*.
 - **Feature-group ablation:** "We dropped HOG, texture or intensity statistics one at a time. HOG carries most of the classical models' accuracy."
 

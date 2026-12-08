@@ -18,11 +18,11 @@ Values are mean ± std over the seeds listed per protocol. Friend/Foe columns ar
 
 | protocol | model | accuracy |
 |---|---|---|
-| standard | svm | 0.726 ± 0.017 |
+| standard | svm | 0.726 ± 0.015 |
 | standard | rf | 0.864 ± 0.002 |
 | standard | xgb | 0.836 ± 0.004 |
 | standard | cnn | 0.948 ± 0.023 |
-| aspect_holdout | svm | 0.324 ± 0.012 |
+| aspect_holdout | svm | 0.324 ± 0.013 |
 | aspect_holdout | rf | 0.379 ± 0.011 |
 | aspect_holdout | xgb | 0.403 ± 0.004 |
 | aspect_holdout | cnn | 0.417 ± 0.005 |
@@ -41,7 +41,7 @@ Synthetic MSTAR-style chips: 200/60 per class train/test, speckle 0-1 (D5); trai
 
 | model | accuracy | macro_f1 | ff_accuracy | ff_f1 |
 |---|---|---|---|---|
-| svm | 0.726 ± 0.017 | 0.724 ± 0.019 | 0.829 ± 0.018 | 0.834 ± 0.018 |
+| svm | 0.726 ± 0.015 | 0.724 ± 0.017 | 0.830 ± 0.016 | 0.834 ± 0.016 |
 | rf | 0.864 ± 0.002 | 0.864 ± 0.001 | 0.904 ± 0.014 | 0.906 ± 0.014 |
 | xgb | 0.836 ± 0.004 | 0.835 ± 0.005 | 0.894 ± 0.005 | 0.896 ± 0.004 |
 | cnn | 0.948 ± 0.023 | 0.947 ± 0.024 | 0.957 ± 0.020 | 0.956 ± 0.021 |
@@ -55,11 +55,11 @@ Synthetic MSTAR-style chips: 200/60 per class train/test, speckle 0-1 (D5); trai
 
 | model | mode | ff_accuracy | ff_f1 |
 |---|---|---|---|
-| svm | derived | 0.829 ± 0.018 | 0.834 ± 0.018 |
+| svm | derived | 0.830 ± 0.016 | 0.834 ± 0.016 |
 | rf | derived | 0.904 ± 0.014 | 0.906 ± 0.014 |
 | xgb | derived | 0.894 ± 0.005 | 0.896 ± 0.004 |
 | cnn | derived | 0.957 ± 0.020 | 0.956 ± 0.021 |
-| svm | direct | 0.274 ± 0.015 | 0.314 ± 0.002 |
+| svm | direct | 0.722 ± 0.019 | 0.716 ± 0.017 |
 | rf | direct | 0.794 ± 0.015 | 0.792 ± 0.011 |
 | xgb | direct | 0.846 ± 0.004 | 0.844 ± 0.002 |
 | cnn | direct | 0.628 ± 0.020 | 0.643 ± 0.018 |
@@ -70,25 +70,25 @@ Synthetic MSTAR-style chips: 200/60 per class train/test, speckle 0-1 (D5); trai
 
 | feature_set | model | accuracy | macro_f1 |
 |---|---|---|---|
-| all | svm | 0.726 ± 0.017 | 0.724 ± 0.019 |
+| all | svm | 0.726 ± 0.015 | 0.724 ± 0.017 |
 | all | rf | 0.864 ± 0.002 | 0.864 ± 0.001 |
 | all | xgb | 0.836 ± 0.004 | 0.835 ± 0.005 |
-| only:hog | svm | 0.677 ± 0.016 | 0.675 ± 0.014 |
+| only:hog | svm | 0.677 ± 0.017 | 0.675 ± 0.015 |
 | only:hog | rf | 0.857 ± 0.006 | 0.855 ± 0.006 |
 | only:hog | xgb | 0.847 ± 0.019 | 0.846 ± 0.019 |
 | minus:hog | svm | 0.676 ± 0.008 | 0.675 ± 0.012 |
 | minus:hog | rf | 0.658 ± 0.011 | 0.658 ± 0.011 |
 | minus:hog | xgb | 0.669 ± 0.011 | 0.669 ± 0.011 |
-| only:glcm | svm | 0.607 ± 0.009 | 0.604 ± 0.008 |
+| only:glcm | svm | 0.608 ± 0.009 | 0.604 ± 0.008 |
 | only:glcm | rf | 0.581 ± 0.006 | 0.580 ± 0.005 |
 | only:glcm | xgb | 0.584 ± 0.006 | 0.585 ± 0.006 |
-| minus:glcm | svm | 0.703 ± 0.014 | 0.701 ± 0.014 |
+| minus:glcm | svm | 0.703 ± 0.014 | 0.701 ± 0.015 |
 | minus:glcm | rf | 0.855 ± 0.009 | 0.854 ± 0.009 |
 | minus:glcm | xgb | 0.806 ± 0.008 | 0.805 ± 0.008 |
-| only:stats | svm | 0.508 ± 0.010 | 0.501 ± 0.012 |
+| only:stats | svm | 0.504 ± 0.007 | 0.496 ± 0.007 |
 | only:stats | rf | 0.516 ± 0.009 | 0.513 ± 0.009 |
 | only:stats | xgb | 0.499 ± 0.018 | 0.496 ± 0.017 |
-| minus:stats | svm | 0.714 ± 0.012 | 0.712 ± 0.015 |
+| minus:stats | svm | 0.713 ± 0.012 | 0.712 ± 0.014 |
 | minus:stats | rf | 0.872 ± 0.004 | 0.871 ± 0.004 |
 | minus:stats | xgb | 0.836 ± 0.003 | 0.836 ± 0.004 |
 
@@ -100,7 +100,7 @@ Synthetic MSTAR-style chips: 200/60 per class train/test, speckle 0-1 (D5); aspe
 
 | model | accuracy | macro_f1 | ff_accuracy | ff_f1 |
 |---|---|---|---|---|
-| svm | 0.324 ± 0.012 | 0.276 ± 0.016 | 0.551 ± 0.014 | 0.585 ± 0.015 |
+| svm | 0.324 ± 0.013 | 0.276 ± 0.017 | 0.549 ± 0.013 | 0.585 ± 0.016 |
 | rf | 0.379 ± 0.011 | 0.343 ± 0.013 | 0.571 ± 0.018 | 0.613 ± 0.019 |
 | xgb | 0.403 ± 0.004 | 0.381 ± 0.001 | 0.593 ± 0.006 | 0.628 ± 0.009 |
 | cnn | 0.417 ± 0.005 | 0.394 ± 0.009 | 0.639 ± 0.003 | 0.652 ± 0.021 |
@@ -165,7 +165,7 @@ Real MSTAR chips (Kaggle 'MSTAR dataset 8 classes'), 6149 unique vehicle chips: 
 | minus:glcm | svm | 0.813 ± 0.009 | 0.831 ± 0.010 |
 | minus:glcm | rf | 0.674 ± 0.006 | 0.668 ± 0.006 |
 | minus:glcm | xgb | 0.837 ± 0.007 | 0.841 ± 0.006 |
-| only:stats | svm | 0.592 ± 0.005 | 0.551 ± 0.010 |
+| only:stats | svm | 0.593 ± 0.006 | 0.553 ± 0.012 |
 | only:stats | rf | 0.634 ± 0.006 | 0.623 ± 0.006 |
 | only:stats | xgb | 0.643 ± 0.008 | 0.628 ± 0.012 |
 | minus:stats | svm | 0.817 ± 0.012 | 0.833 ± 0.013 |
@@ -182,7 +182,7 @@ Real MSTAR chips (Kaggle 'MSTAR dataset 8 classes'), 6149 unique vehicle chips: 
 
 | protocol | model | accuracy |
 |---|---|---|
-| standard | svm | 0.866 ± 0.000 |
+| standard | svm | 0.865 ± 0.000 |
 | standard | rf | 0.799 ± 0.004 |
 | standard | xgb | 0.766 ± 0.000 |
 | standard | cnn | 0.951 ± 0.001 |
@@ -210,7 +210,7 @@ SAMPLE dataset (AFRL; measured MSTAR chips paired with simulated ones), 10 vehic
 
 | model | accuracy | macro_f1 | ff_accuracy | ff_f1 |
 |---|---|---|---|---|
-| svm | 0.866 ± 0.000 | 0.855 ± 0.000 | 0.914 ± 0.000 | 0.903 ± 0.000 |
+| svm | 0.865 ± 0.000 | 0.853 ± 0.000 | 0.914 ± 0.000 | 0.903 ± 0.000 |
 | rf | 0.799 ± 0.004 | 0.790 ± 0.005 | 0.875 ± 0.004 | 0.856 ± 0.005 |
 | xgb | 0.766 ± 0.000 | 0.767 ± 0.000 | 0.829 ± 0.000 | 0.806 ± 0.000 |
 | cnn | 0.951 ± 0.001 | 0.947 ± 0.001 | 0.974 ± 0.008 | 0.970 ± 0.008 |
@@ -229,7 +229,7 @@ SAMPLE dataset (AFRL; measured MSTAR chips paired with simulated ones), 10 vehic
 | rf | derived | 0.875 ± 0.004 | 0.856 ± 0.005 |
 | xgb | derived | 0.829 ± 0.000 | 0.806 ± 0.000 |
 | cnn | derived | 0.974 ± 0.008 | 0.970 ± 0.008 |
-| svm | direct | 0.684 ± 0.000 | 0.416 ± 0.000 |
+| svm | direct | 0.835 ± 0.000 | 0.800 ± 0.000 |
 | rf | direct | 0.807 ± 0.005 | 0.738 ± 0.008 |
 | xgb | direct | 0.819 ± 0.000 | 0.781 ± 0.000 |
 | cnn | direct | 0.826 ± 0.113 | 0.832 ± 0.082 |
@@ -240,22 +240,22 @@ SAMPLE dataset (AFRL; measured MSTAR chips paired with simulated ones), 10 vehic
 
 | feature_set | model | accuracy | macro_f1 |
 |---|---|---|---|
-| all | svm | 0.866 ± 0.000 | 0.855 ± 0.000 |
+| all | svm | 0.865 ± 0.000 | 0.853 ± 0.000 |
 | all | rf | 0.799 ± 0.004 | 0.790 ± 0.005 |
 | all | xgb | 0.766 ± 0.000 | 0.767 ± 0.000 |
-| only:hog | svm | 0.849 ± 0.000 | 0.838 ± 0.000 |
+| only:hog | svm | 0.852 ± 0.000 | 0.841 ± 0.000 |
 | only:hog | rf | 0.773 ± 0.004 | 0.767 ± 0.004 |
 | only:hog | xgb | 0.746 ± 0.000 | 0.740 ± 0.000 |
-| minus:hog | svm | 0.561 ± 0.000 | 0.547 ± 0.000 |
+| minus:hog | svm | 0.594 ± 0.000 | 0.589 ± 0.000 |
 | minus:hog | rf | 0.591 ± 0.003 | 0.580 ± 0.004 |
 | minus:hog | xgb | 0.602 ± 0.000 | 0.594 ± 0.000 |
-| only:glcm | svm | 0.527 ± 0.000 | 0.497 ± 0.000 |
+| only:glcm | svm | 0.542 ± 0.000 | 0.510 ± 0.000 |
 | only:glcm | rf | 0.562 ± 0.003 | 0.538 ± 0.003 |
 | only:glcm | xgb | 0.537 ± 0.000 | 0.510 ± 0.000 |
-| minus:glcm | svm | 0.857 ± 0.000 | 0.846 ± 0.000 |
+| minus:glcm | svm | 0.857 ± 0.000 | 0.845 ± 0.000 |
 | minus:glcm | rf | 0.799 ± 0.004 | 0.797 ± 0.004 |
 | minus:glcm | xgb | 0.762 ± 0.000 | 0.757 ± 0.000 |
-| only:stats | svm | 0.469 ± 0.000 | 0.442 ± 0.000 |
+| only:stats | svm | 0.505 ± 0.000 | 0.488 ± 0.000 |
 | only:stats | rf | 0.495 ± 0.004 | 0.479 ± 0.005 |
 | only:stats | xgb | 0.498 ± 0.000 | 0.483 ± 0.000 |
 | minus:stats | svm | 0.864 ± 0.000 | 0.852 ± 0.000 |
@@ -270,7 +270,7 @@ SAMPLE dataset (AFRL; measured MSTAR chips paired with simulated ones), 10 vehic
 
 | model | accuracy | macro_f1 | ff_accuracy | ff_f1 |
 |---|---|---|---|---|
-| svm | 0.268 ± 0.000 | 0.260 ± 0.000 | 0.596 ± 0.000 | 0.449 ± 0.000 |
+| svm | 0.268 ± 0.000 | 0.261 ± 0.000 | 0.596 ± 0.000 | 0.449 ± 0.000 |
 | rf | 0.323 ± 0.010 | 0.326 ± 0.008 | 0.628 ± 0.012 | 0.492 ± 0.021 |
 | xgb | 0.262 ± 0.000 | 0.284 ± 0.000 | 0.650 ± 0.000 | 0.457 ± 0.000 |
 | cnn | 0.361 ± 0.025 | 0.325 ± 0.021 | 0.672 ± 0.060 | 0.667 ± 0.049 |
@@ -308,11 +308,11 @@ SAMPLE dataset (AFRL; measured MSTAR chips paired with simulated ones), 10 vehic
 
 | protocol | model | accuracy |
 |---|---|---|
-| standard | svm | 0.610 ± 0.012 |
+| standard | svm | 0.611 ± 0.012 |
 | standard | rf | 0.673 ± 0.010 |
 | standard | xgb | 0.696 ± 0.004 |
 | standard | cnn | 0.764 ± 0.023 |
-| snr_holdout | svm | 0.484 ± 0.010 |
+| snr_holdout | svm | 0.484 ± 0.009 |
 | snr_holdout | rf | 0.636 ± 0.009 |
 | snr_holdout | xgb | 0.659 ± 0.003 |
 | snr_holdout | cnn | 0.663 ± 0.038 |
@@ -331,7 +331,7 @@ Generated radar waveforms following the DeepRadar protocol (arXiv 2305.03192): 1
 
 | model | accuracy | macro_f1 | ff_accuracy | ff_f1 |
 |---|---|---|---|---|
-| svm | 0.610 ± 0.012 | 0.609 ± 0.014 | 0.830 ± 0.008 | 0.836 ± 0.008 |
+| svm | 0.611 ± 0.012 | 0.610 ± 0.013 | 0.830 ± 0.008 | 0.836 ± 0.008 |
 | rf | 0.673 ± 0.010 | 0.671 ± 0.011 | 0.851 ± 0.001 | 0.854 ± 0.002 |
 | xgb | 0.696 ± 0.004 | 0.696 ± 0.004 | 0.857 ± 0.005 | 0.859 ± 0.006 |
 | cnn | 0.764 ± 0.023 | 0.760 ± 0.024 | 0.868 ± 0.009 | 0.864 ± 0.011 |
@@ -349,7 +349,7 @@ Generated radar waveforms following the DeepRadar protocol (arXiv 2305.03192): 1
 | rf | derived | 0.851 ± 0.001 | 0.854 ± 0.002 |
 | xgb | derived | 0.857 ± 0.005 | 0.859 ± 0.006 |
 | cnn | derived | 0.868 ± 0.009 | 0.864 ± 0.011 |
-| svm | direct | 0.836 ± 0.007 | 0.845 ± 0.005 |
+| svm | direct | 0.840 ± 0.003 | 0.845 ± 0.003 |
 | rf | direct | 0.847 ± 0.003 | 0.849 ± 0.002 |
 | xgb | direct | 0.854 ± 0.005 | 0.855 ± 0.004 |
 | cnn | direct | 0.826 ± 0.020 | 0.825 ± 0.024 |
@@ -360,25 +360,25 @@ Generated radar waveforms following the DeepRadar protocol (arXiv 2305.03192): 1
 
 | feature_set | model | accuracy | macro_f1 |
 |---|---|---|---|
-| all | svm | 0.610 ± 0.012 | 0.609 ± 0.014 |
+| all | svm | 0.611 ± 0.012 | 0.610 ± 0.013 |
 | all | rf | 0.673 ± 0.010 | 0.671 ± 0.011 |
 | all | xgb | 0.696 ± 0.004 | 0.696 ± 0.004 |
-| only:global | svm | 0.253 ± 0.010 | 0.205 ± 0.013 |
+| only:global | svm | 0.255 ± 0.012 | 0.207 ± 0.016 |
 | only:global | rf | 0.286 ± 0.001 | 0.274 ± 0.002 |
 | only:global | xgb | 0.290 ± 0.011 | 0.283 ± 0.012 |
 | minus:global | svm | 0.633 ± 0.011 | 0.633 ± 0.010 |
 | minus:global | rf | 0.685 ± 0.003 | 0.682 ± 0.002 |
 | minus:global | xgb | 0.691 ± 0.010 | 0.690 ± 0.009 |
-| only:if_track | svm | 0.614 ± 0.003 | 0.608 ± 0.003 |
+| only:if_track | svm | 0.614 ± 0.002 | 0.609 ± 0.003 |
 | only:if_track | rf | 0.651 ± 0.006 | 0.648 ± 0.006 |
 | only:if_track | xgb | 0.657 ± 0.002 | 0.655 ± 0.001 |
-| minus:if_track | svm | 0.300 ± 0.004 | 0.258 ± 0.007 |
+| minus:if_track | svm | 0.299 ± 0.007 | 0.256 ± 0.011 |
 | minus:if_track | rf | 0.318 ± 0.008 | 0.303 ± 0.008 |
 | minus:if_track | xgb | 0.326 ± 0.005 | 0.322 ± 0.006 |
-| only:phase_hist | svm | 0.246 ± 0.003 | 0.199 ± 0.002 |
+| only:phase_hist | svm | 0.246 ± 0.004 | 0.199 ± 0.005 |
 | only:phase_hist | rf | 0.253 ± 0.009 | 0.234 ± 0.012 |
 | only:phase_hist | xgb | 0.237 ± 0.004 | 0.233 ± 0.002 |
-| minus:phase_hist | svm | 0.608 ± 0.017 | 0.603 ± 0.018 |
+| minus:phase_hist | svm | 0.610 ± 0.019 | 0.607 ± 0.021 |
 | minus:phase_hist | rf | 0.660 ± 0.004 | 0.658 ± 0.004 |
 | minus:phase_hist | xgb | 0.677 ± 0.002 | 0.676 ± 0.003 |
 
@@ -390,7 +390,7 @@ Generated radar waveforms following the DeepRadar protocol (arXiv 2305.03192): 1
 
 | model | accuracy | macro_f1 | ff_accuracy | ff_f1 |
 |---|---|---|---|---|
-| svm | 0.484 ± 0.010 | 0.519 ± 0.012 | 0.736 ± 0.004 | 0.745 ± 0.044 |
+| svm | 0.484 ± 0.009 | 0.519 ± 0.012 | 0.737 ± 0.004 | 0.745 ± 0.045 |
 | rf | 0.636 ± 0.009 | 0.640 ± 0.008 | 0.824 ± 0.002 | 0.840 ± 0.002 |
 | xgb | 0.659 ± 0.003 | 0.662 ± 0.004 | 0.828 ± 0.003 | 0.841 ± 0.003 |
 | cnn | 0.663 ± 0.038 | 0.678 ± 0.037 | 0.800 ± 0.019 | 0.801 ± 0.020 |
@@ -405,5 +405,6 @@ Generated radar waveforms following the DeepRadar protocol (arXiv 2305.03192): 1
 - **Friend/Foe is a grouping we define**, not ground truth. Each source maps its object-type classes to friend or foe arbitrarily (decision D6), and Friend/Foe metrics inherit every object-type error.
 - **The Kaggle MSTAR images are upscaled, padded JPEGs** with no angle metadata. The SLICY calibration target and 2,047 byte-exact duplicates were removed (D13). MSTAR backgrounds also differ in brightness by class, a known acquisition bias that models can exploit.
 - **The radar waveforms are generated**, following the DeepRadar protocol with receiver impairments (D14), not recorded off the air.
-- **Fixed benchmark splits** (SAMPLE, Kaggle per seed) mean the ± std reflects model initialisation and training order more than data variation. Synthetic sources regenerate their data per seed.
+- **SAMPLE uses fixed benchmark splits**, so its ± std reflects model initialisation and training order, not data variation (deterministic models show ± 0.000). Kaggle MSTAR redraws its stratified split per seed, and synthetic sources regenerate their data per seed.
+- **The Kaggle MSTAR split is random**, because the images carry no angle metadata. Train and test therefore share depression angles and nearby aspect views of the same vehicles. Expect higher accuracy than the standard MSTAR 17 deg to 15 deg protocol, which SAMPLE `standard` follows.
 - **The aspect holdouts are not equally hard.** The synthetic one tests on the opposite half of the circle (180-360 deg), so every test view is unseen. SAMPLE's tests at 45 deg and above, a few tens of degrees past its training views. The larger synthetic drop reflects that harder protocol, not worse models.
