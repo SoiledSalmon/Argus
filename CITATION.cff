@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below. Please also cite the datasets you use (MSTAR, SAMPLE) under their own terms."
+title: "Argus: Target Classification from Radar Signal Data"
+type: software
+authors:
+  - given-names: Ananth G
+    family-names: Karanth
+    affiliation: "RV College of Engineering"
+  - given-names: Anurag G
+    family-names: Kharvi
+    affiliation: "RV College of Engineering"
+  - given-names: Manoj Gupta
+    family-names: D B
+    affiliation: "RV College of Engineering"
+repository-code: "https://github.com/SoiledSalmon/Argus"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-08
+keywords:
+  - radar
+  - synthetic aperture radar
+  - automatic target recognition
+  - MSTAR
+  - SAMPLE
+  - waveform classification
+  - CNN
+  - robustness

@@ -1,4 +1,4 @@
-"""Clean complex-baseband radar waveforms for 8 modulation classes (D4). Unit average power over N_SAMPLES."""
+"""Clean complex-baseband radar waveforms for 12 modulation classes (D4, D14). Unit average power over N_SAMPLES."""
 import math
 
 import numpy as np

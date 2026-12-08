@@ -43,6 +43,8 @@ These decisions were agreed during design on 2026-11-23. Each one gives **what**
 
 **Rejected:** splitting by pipeline stage (features / classical / deep). Everyone would touch both data types and the same files.
 
+**Status:** applied up to the MVP. Superseded by D17.
+
 ## D3. A shared, frozen contract between data types and the platform *(design call)*
 
 **Decision:** one small contract module defines two things.
@@ -319,6 +321,15 @@ The **data-type interface** that `core/` and `app/` rely on provides:
 - A run clears its own split's results and models first, so no stale seed folders survive.
 
 **Why:** D8 asked for multi-seed final numbers and automatic, paper-ready outputs. This layout makes each protocol self-describing and reproducible from one command.
+
+## D17. One editor after the MVP; ownership is agreed again when work runs in parallel *(user, 2026-12-07; recorded 2026-12-08)*
+
+**Decision:**
+- From the MVP to the final evaluation, one person (Ananth G Karanth) edited the whole repo, across all of D2's owner paths.
+- When several people work in parallel again, they agree on file ownership before starting. D2's split by data type is the default.
+- Rules that do not depend on ownership still apply in full: the frozen contract (changes need everyone's agreement), reproducibility, load-only app, synthetic first, Friend/Foe as a grouping, and CPU support.
+
+**Why:** the D2 split existed to avoid merge conflicts between three parallel editors. With one editor it only added friction. The handover in `docs/HANDOVER.md` makes the repo the source of truth for whoever continues.
 
 ---
 

@@ -1,4 +1,4 @@
-"""SAR data type (P1): synthetic MSTAR-style chips now; real MSTAR arrives as a new `source` in week 1 (D5, D11)."""
+"""SAR data type: synthetic MSTAR-style chips plus real Kaggle MSTAR and SAMPLE sources, each with its protocols (D5, D11-D13)."""
 import numpy as np
 from sklearn.model_selection import train_test_split
 from matplotlib.figure import Figure
