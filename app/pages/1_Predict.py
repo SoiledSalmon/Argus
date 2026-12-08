@@ -22,7 +22,7 @@ if b is None:
     st.stop()
 ms = common.models(data, source, split, seed, len(b.class_names))
 if not ms:
-    st.error(paths.run_hint(data, source, split))
+    st.error(paths.run_hint(data, source, split, what="models"))
     st.stop()
 
 left, right = st.columns([2, 3], gap="large")

@@ -489,3 +489,9 @@ def test_svm_calibration_is_not_inverted_on_class_ordered_grouped_labels():
     m = build_classical(0)["svm"]
     fit_classical(m, F, y)
     assert (m.predict(F) == y).mean() > 0.95
+
+
+def test_run_hint_names_missing_models_separately():
+    # A clean clone has committed results but no models (gitignored): Predict must not claim "no results".
+    hint = paths.run_hint("sar", "synthetic", "standard", what="models")
+    assert "No saved models" in hint and "python -m radar.core.run --data sar --source synthetic" in hint
