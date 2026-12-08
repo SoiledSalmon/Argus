@@ -69,14 +69,14 @@ SAMPLE_FOE = frozenset({"2S1", "BMP2", "T72", "ZSU23"})  # D6 where classes over
 _SAMPLE_RE = re.compile(r"_(real|synth)_.*elevDeg_(\d+)_azCenter_(\d+)")
 
 
-def load_sample(root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
+def load_sample(root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray], int]:
     """root = data/sample. Returns X (N, 64, 64), y indexing SAMPLE_CLASSES, meta {aspect_deg, depression_deg,
-    synthetic (0 real / 1 simulated)} parsed from the QPM PNG filenames."""
+    synthetic (0 real / 1 simulated)} parsed from the QPM PNG filenames, and the number of unreadable files skipped."""
     base = Path(root) / "png_images" / "qpm"
     if not base.is_dir():
         raise _missing(Path(root), f"git clone {SAMPLE_URL} data/sample, then delete data/sample/.git and "
                                    "data/sample/mat_files (only png_images/ is used; ~83 MB remains)")
-    X, y, asp, dep, syn = [], [], [], [], []
+    X, y, asp, dep, syn, skipped = [], [], [], [], [], 0
     for kind in ("real", "synth"):
         for c, name in enumerate(SAMPLE_CLASSES):
             for f in sorted((base / kind / name.lower()).glob("*.png")):
@@ -84,8 +84,13 @@ def load_sample(root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarra
                 if not m:
                     warnings.warn(f"skipping {f.name}: no depression/aspect in its name")
                     continue
-                a = imread(f).astype(np.float32) / 255.0
-                X.append(resize(a, (SIZE, SIZE), anti_aliasing=True).astype(np.float32))
+                try:
+                    a = imread(f).astype(np.float32) / 255.0
+                    X.append(resize(a, (SIZE, SIZE), anti_aliasing=True).astype(np.float32))
+                except Exception as e:  # one bad file must not abort a run (Review Focus 2)
+                    warnings.warn(f"skipping unreadable image {f.name}: {e}")
+                    skipped += 1
+                    continue
                 y.append(c)
                 syn.append(int(m.group(1) == "synth"))
                 dep.append(float(m.group(2)))
@@ -93,4 +98,4 @@ def load_sample(root: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarra
     if not X:
         raise _missing(Path(root), f"no SAMPLE PNGs under {base}; clone {SAMPLE_URL} into data/sample")
     meta = {"aspect_deg": np.array(asp), "depression_deg": np.array(dep), "synthetic": np.array(syn, np.int64)}
-    return np.stack(X), np.array(y, np.int64), meta
+    return np.stack(X), np.array(y, np.int64), meta, skipped

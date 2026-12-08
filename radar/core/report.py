@@ -19,8 +19,12 @@ LIMITATIONS = [
     "known acquisition bias that models can exploit.",
     "**The radar waveforms are generated**, following the DeepRadar protocol with receiver impairments (D14), "
     "not recorded off the air.",
-    "**Fixed benchmark splits** (SAMPLE, Kaggle per seed) mean the ± std reflects model initialisation and "
-    "training order more than data variation. Synthetic sources regenerate their data per seed.",
+    "**SAMPLE uses fixed benchmark splits**, so its ± std reflects model initialisation and training order, not "
+    "data variation (deterministic models show ± 0.000). Kaggle MSTAR redraws its stratified split per seed, and "
+    "synthetic sources regenerate their data per seed.",
+    "**The Kaggle MSTAR split is random**, because the images carry no angle metadata. Train and test therefore "
+    "share depression angles and nearby aspect views of the same vehicles. Expect higher accuracy than the "
+    "standard MSTAR 17 deg to 15 deg protocol, which SAMPLE `standard` follows.",
     "**The aspect holdouts are not equally hard.** The synthetic one tests on the opposite half of the circle "
     "(180-360 deg), so every test view is unseen. SAMPLE's tests at 45 deg and above, a few tens of degrees past "
     "its training views. The larger synthetic drop reflects that harder protocol, not worse models.",

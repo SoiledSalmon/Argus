@@ -161,3 +161,11 @@ def test_sample_missing_data_raises(tmp_path, monkeypatch):
     monkeypatch.setenv("RADAR_DATA", str(tmp_path))
     with pytest.raises(FileNotFoundError, match="SAMPLE_dataset_public"):
         SarData().load("sample", seed=0)
+
+
+def test_sample_skips_corrupt_file(sample_env):
+    bad = sample_env / "png_images" / "qpm" / "real" / "m1" / "m1_real_A_elevDeg_017_azCenter_020_22_serial_99.png"
+    bad.write_bytes(b"not a png")
+    with pytest.warns(UserWarning, match="serial_99"):
+        b = SarData().load("sample", seed=0)
+    assert "Skipped 1" in b.source_note

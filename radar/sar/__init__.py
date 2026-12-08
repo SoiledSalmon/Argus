@@ -75,7 +75,7 @@ class SarData(DataType):
         return DataBundle(X[tr], y[tr], X[te], y[te], list(KAGGLE_CLASSES), KAGGLE_FOE, source_note=note)
 
     def _load_sample(self, split):
-        X, y, meta = load_sample(data_dir() / "sample")
+        X, y, meta, skipped = load_sample(data_dir() / "sample")
         real = meta["synthetic"] == 0
         if split == "standard":
             tr, te = real & (meta["depression_deg"] == 17), real & (meta["depression_deg"] < 17)
@@ -90,7 +90,8 @@ class SarData(DataType):
         note = (f"SAMPLE dataset (AFRL; measured MSTAR chips paired with simulated ones), 10 vehicle classes, "
                 f"{int(real.sum())} measured + {int((~real).sum())} simulated chips, aspect 10-79 deg, depression "
                 f"14-17 deg; QPM PNGs resized to 64x64. Protocol: {protocol} ({int(tr.sum())} train / "
-                f"{int(te.sum())} test). Robustness noise is added on top of real chips.")
+                f"{int(te.sum())} test). Robustness noise is added on top of real chips."
+                + (f" Skipped {skipped} unreadable file(s)." if skipped else ""))
         return DataBundle(X[tr], y[tr], X[te], y[te], list(SAMPLE_CLASSES), SAMPLE_FOE, source_note=note,
                           meta_train={k: v[tr] for k, v in meta.items()}, meta_test={k: v[te] for k, v in meta.items()})
 
