@@ -31,7 +31,7 @@ The app only loads saved models and results. Nothing trains live, so nothing can
 
 ## 3. Compare models (1 min 15 s)
 
-**Same selection.**
+**Reselect in the sidebar:** Source → SAMPLE (real + simulated). Every page opens on SAR imagery / Synthetic, so the selection does not carry over between pages.
 
 - **Summary table:** "Mean ± std over three seeds. The CNN leads on every real source."
 - **Confusion matrices:** pick the CNN. "The errors sit between visually similar vehicles."
@@ -41,12 +41,16 @@ The app only loads saved models and results. Nothing trains live, so nothing can
 
 ## 4. Robustness (1 min 15 s)
 
-- **Accuracy vs speckle:** "The CNN degrades the most gracefully."
-- **Protocol comparison:** this is the main finding. On SAMPLE:
+The page opens on SAR imagery / Synthetic. Leave it there for the first chart.
+
+- **Accuracy vs speckle (Synthetic):** "On synthetic chips the CNN degrades the most gracefully."
+- Switch the source to *SAMPLE (real + simulated)*.
+- **Accuracy vs speckle (SAMPLE):** "On real chips, added speckle wipes out every model, the CNN included, from 0.5 upward. Robustness on synthetic data does not transfer to real data."
+- **Protocol comparison** (scroll down): this is the main finding. On SAMPLE:
   - "Train on simulated chips, test on real ones (`sim2real`): every model collapses."
   - "Test on aspect angles the model never saw: accuracy drops, but much less."
   - "Synthetic-to-real transfer is the hard open problem, and our pipeline measures it directly."
-- Switch to *Radar waveforms* → *Unseen SNRs*: "The same story for signals. Train at 5–20 dB, test at low SNR."
+- Switch the data type to *Radar waveforms* and scroll to *Protocol comparison*: "The same story for signals. Train at 5–20 dB, test at low SNR."
 
 ## 5. Close (30 s)
 
