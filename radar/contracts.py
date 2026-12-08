@@ -1,6 +1,7 @@
-"""Frozen contract between data types (radar/sar, radar/signal) and the platform (radar/core, app).
+"""Contract v2 between data types (radar/sar, radar/signal) and the platform (radar/core, app).
 
-Changing anything in this file needs agreement from all three owners (docs/decisions.md D3).
+v2 (D12) adds experimental protocols (`split`), per-source Friend/Foe notes, feature groups for ablations,
+training metadata and a source description. All additions have defaults, so v1 callers keep working.
 """
 from __future__ import annotations
 
@@ -22,16 +23,22 @@ class DataBundle:
     foe_classes: frozenset[str]  # subset of class_names (D6)
     X_test_clean: np.ndarray | None = None          # same shape as X_test; None for real data (D9)
     meta_test: dict[str, np.ndarray] = field(default_factory=dict)  # each (N_test,), numeric
+    meta_train: dict[str, np.ndarray] = field(default_factory=dict)  # each (N_train,), numeric; informational
+    source_note: str = ""        # what the data is and which protocol split it, for the app and report
 
 
 class DataType(ABC):
     name: str                    # "sar" | "signal"
     perturbation: str            # axis label, e.g. "speckle strength", "SNR (dB)"
     levels: list[float]          # robustness sweep values, in plotting order
+    splits: dict[str, list[str]]  # source -> protocols it supports; "standard" first
+    foe_note: dict[str, str]     # source -> one line on its Friend/Foe grouping (arbitrary, D6)
+    feature_groups: dict[str, slice]  # named column ranges of features(X), for ablations
 
     @abstractmethod
-    def load(self, source: str = "synthetic", seed: int = 0) -> DataBundle:
-        """Same seed -> same bundle. Unknown source -> ValueError."""
+    def load(self, source: str = "synthetic", seed: int = 0, split: str = "standard") -> DataBundle:
+        """Same seed -> same bundle. Unknown source or split -> ValueError.
+        Known source whose files are missing -> FileNotFoundError naming the folder and how to get the data."""
 
     @abstractmethod
     def features(self, X: np.ndarray) -> np.ndarray:

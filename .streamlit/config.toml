@@ -1,0 +1,22 @@
+# Pinned theme: the demo is shown on projectors and other people's laptops, so it must not follow the OS theme.
+# Light, because every figure is a white-background matplotlib plot.
+[theme]
+base = "light"
+primaryColor = "#1F5F8B"
+backgroundColor = "#FAFAF7"
+secondaryBackgroundColor = "#EEF0EC"
+textColor = "#1B1F24"
+linkColor = "#1F5F8B"
+borderColor = "#D6D9D3"
+baseRadius = "small"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#F1F2EE"
+secondaryBackgroundColor = "#E6E8E3"
+
+[client]
+toolbarMode = "viewer"
+
+[server]
+headless = true

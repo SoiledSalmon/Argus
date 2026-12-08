@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from radar.contracts import DataBundle, DataType
-from radar.core.classical import build_classical
+from radar.core.classical import build_classical, fit_classical
 from radar.core.deep import cnn_proba, train_cnn
 
 MODEL_NAMES = ("svm", "rf", "xgb", "cnn")
@@ -39,7 +39,7 @@ def train_models(dt: DataType, bundle: DataBundle, names, seed: int, cnn_epochs:
         built = build_classical(seed)
         for n in classical:
             t = time.perf_counter()
-            models[n] = built[n].fit(F, bundle.y_train)
+            models[n] = fit_classical(built[n], F, bundle.y_train)
             secs[n] = time.perf_counter() - t
     if "cnn" in names:
         t = time.perf_counter()
@@ -73,8 +73,13 @@ def load_models(dt: DataType, n_classes: int, d: Path) -> dict:
     for n in MODEL_NAMES:
         if n == "cnn" and (d / "cnn.pt").exists():
             net = dt.build_cnn(n_classes)
-            net.load_state_dict(torch.load(d / "cnn.pt", weights_only=True))
+            net.load_state_dict(torch.load(d / "cnn.pt", map_location="cpu", weights_only=True))
             out[n] = net.eval()
         elif (d / f"{n}.joblib").exists():
             out[n] = joblib.load(d / f"{n}.joblib")
     return out
+
+
+def load_ff_models(dt: DataType, d: Path) -> dict:
+    """The direct Friend/Foe models saved next to a seed's type models (in its ff/ subfolder)."""
+    return load_models(dt, 2, Path(d) / "ff")

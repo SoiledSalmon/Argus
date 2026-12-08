@@ -6,8 +6,8 @@ from radar.signal.waveforms import CLASS_NAMES, FOE, generate, make_clean
 
 
 def test_classes_and_foe():
-    assert CLASS_NAMES == ["LFM", "Costas", "Barker", "Frank", "P1", "P2", "P3", "P4"]
-    assert FOE == {"Costas", "Frank", "P3", "P4"}
+    assert CLASS_NAMES == ["LFM", "Costas", "Barker", "Frank", "P1", "P2", "P3", "P4", "T1", "T2", "T3", "T4"]
+    assert FOE == {"Costas", "Frank", "P3", "P4", "T1", "T3"}
 
 
 def test_unit_power_shape_dtype_determinism():
@@ -86,3 +86,34 @@ def test_if_track_slope_separates_chirp_from_phase_code():
     s_lfm = np.abs(if_track_features(_clean("LFM"))[:, 0]).mean()
     s_bar = np.abs(if_track_features(_clean("Barker"))[:, 0]).mean()
     assert s_lfm > 3 * s_bar
+
+
+def test_t_codes_differ_and_are_phase_quantised():
+    from radar.signal.waveforms import t_code_phase
+    ph = {c: t_code_phase(c, 512, 4, 4, np.random.default_rng(0)) for c in ["T1", "T2", "T3", "T4"]}
+    assert all(not np.allclose(ph[a], ph[b]) for a in ph for b in ph if a < b)
+    for p in ph.values():
+        q = np.mod(p * 4 / (2 * np.pi), 1)
+        assert np.allclose(np.minimum(q, 1 - q), 0, atol=1e-9)   # every phase is a multiple of 2*pi/n
+        assert len(np.unique(np.round(p, 9))) > 1
+
+
+def test_impairments_change_signal_and_stay_finite():
+    from radar.signal.impairments import impair
+    x = generate("LFM", np.random.default_rng(0)).astype(np.complex128)
+    y = impair(x, np.random.default_rng(1))
+    assert y.shape == x.shape and np.isfinite(y).all() and not np.allclose(x, y)
+    assert np.array_equal(y, impair(x, np.random.default_rng(1)))          # deterministic for a seed
+
+
+def test_generated_signals_carry_impairments():
+    # an ideal pulse leaves exact zeros in the 1024-sample window around it; DC offset and multipath fill them
+    for c in ("LFM", "Barker", "T2"):
+        x = generate(c, np.random.default_rng(0))
+        assert (np.abs(x) == 0).sum() == 0
+
+
+def test_snr_holdout_train_range():
+    b = SignalData().load("synthetic", seed=0, split="snr_holdout")
+    assert (b.meta_train["snr_db"] >= 5).all() and b.meta_test["snr_db"].min() < 0
+    assert b.X_test_clean is not None and "DeepRadar" in b.source_note
