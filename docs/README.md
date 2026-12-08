@@ -9,6 +9,7 @@
 | [brief.md](brief.md) | Purpose, goals, non-goals, constraints, milestones, and status at final evaluation |
 | [decisions.md](decisions.md) | Decisions D1–D16 with reasons, plus the dated *Implementer calls* log |
 | [demo-script.md](demo-script.md) | The 5-minute demo walkthrough and likely questions |
+| [presenter-guide.pdf](presenter-guide.pdf) | 7-page presenter guide: who says what, numbers, figures, click-by-click demo, Q&A. Regenerate from `presenter-guide.html` (command in its header) |
 | [../results/REPORT.md](../results/REPORT.md) | Generated results report (don't edit by hand; run `python -m radar.core.report`) |
 
 Root-level: [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md), [CHANGELOG](../CHANGELOG.md), [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md), [CITATION.cff](../CITATION.cff), [CLAUDE.md](../CLAUDE.md) (project rules, also read by AI assistants), [LICENSE](../LICENSE).
