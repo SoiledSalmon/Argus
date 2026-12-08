@@ -120,6 +120,7 @@ models/, data/         local only (gitignored): trained models and downloaded da
 | [docs/decisions.md](docs/decisions.md) | Every agreed decision (D1–D16) and implementer call, with reasons |
 | [results/REPORT.md](results/REPORT.md) | Every result table and figure, plus limitations |
 | [docs/demo-script.md](docs/demo-script.md) | 5-minute demo walkthrough, with answers to likely questions |
+| [docs/presenter-guide.pdf](docs/presenter-guide.pdf) | 7-page presenter guide for teammates: results, figures, click-by-click demo, Q&A (source: `presenter-guide.html`) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to set up, branch, test and record decisions |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, milestone by milestone |
 | [docs/README.md](docs/README.md) | Index of all docs, including the historical design specs and plans |

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Argus: presenter guide for the final demo</title>
+<!-- Source of docs/presenter-guide.pdf. Regenerate with:
+     msedge --headless --no-pdf-header-footer --print-to-pdf=docs/presenter-guide.pdf docs/presenter-guide.html -->
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.36; color: #1d2430; margin: 0; }
+  h1 { font-size: 24pt; margin: 0 0 4pt; color: #1F5F8B; letter-spacing: -0.3pt; }
+  h2 { font-size: 15pt; color: #1F5F8B; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #1F5F8B; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #12324a; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #eef2f6; padding: 0 3pt; border-radius: 2pt; }
+  .page { break-before: page; height: 0; margin: 0; }
+  .sub { font-size: 12pt; color: #4a5566; margin-bottom: 14pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9pt; }
+  th, td { border: 1px solid #c9d2dc; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e6eef5; color: #12324a; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.best { font-weight: 700; color: #1F5F8B; }
+  .box { border-left: 4px solid #1F5F8B; background: #f2f6fa; padding: 7pt 10pt; margin: 8pt 0; }
+  .warn { border-left-color: #b5651d; background: #fbf4ec; }
+  .say { border-left: 3px solid #7aa6c2; padding: 2pt 8pt; margin: 4pt 0 6pt; font-style: italic; color: #26394a; }
+  .step { border: 1px solid #c9d2dc; border-radius: 4pt; padding: 7pt 10pt; margin: 0 0 8pt; page-break-inside: avoid; }
+  .step .head { display: flex; justify-content: space-between; font-weight: 700; color: #12324a; margin-bottom: 4pt; }
+  .tag { font-weight: 600; font-size: 9pt; color: #fff; background: #1F5F8B; border-radius: 3pt; padding: 0 5pt; }
+  .click { font-size: 9.6pt; color: #3a4656; margin-bottom: 4pt; }
+  .click b { color: #12324a; }
+  figure { margin: 6pt 0 8pt; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #dde3ea; }
+  figcaption { font-size: 9pt; color: #4a5566; margin-top: 2pt; }
+  .two { display: flex; gap: 10pt; }
+  .two > * { flex: 1; }
+  .small { font-size: 9pt; color: #4a5566; }
+  .check li { list-style: none; margin-left: -14pt; }
+  .check li::before { content: "\2610  "; color: #1F5F8B; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1: cover and plan ============ -->
+<h1>Target Classification from Radar Signal Data</h1>
+<div class="sub">Presenter guide for the final demo, 8 December 2026 &middot; AIML Lab, RVCE &middot; Ananth G Karanth, Anurag G Kharvi, Manoj Gupta D B</div>
+
+<div class="box">
+<b>The one sentence to remember:</b> one reproducible pipeline classifies radar targets by vehicle or waveform type
+and by Friend/Foe, from SAR images and from raw waveforms. The CNN beats the classical models everywhere, and the real
+open problem is <b>moving from simulated to real data</b>, which our pipeline measures directly.
+</div>
+
+<h3>How to use this guide</h3>
+<ul>
+  <li>Pages 1&ndash;2: what the project is, in words you can say out loud.</li>
+  <li>Pages 3&ndash;4: the numbers and the figures to point at.</li>
+  <li>Pages 5&ndash;6: the live demo, click by click, with what to say at each step.</li>
+  <li>Page 7: likely questions, honest limits, and what to do if something breaks.</li>
+</ul>
+
+<h3>Who presents what (suggested; swap freely, but agree before 9:00)</h3>
+<table>
+  <tr><th>Part</th><th>Time</th><th>Presenter</th><th>Covers</th></tr>
+  <tr><td>Intro + Overview page</td><td class="n">1 min 15 s</td><td>Ananth (drives the laptop throughout)</td><td>Problem, two input types, four datasets, Friend/Foe note, one-command reproducibility</td></tr>
+  <tr><td>Predict + Compare models</td><td class="n">2 min 30 s</td><td>Anurag</td><td>Live prediction on a real chip, noise stress test, summary table, confusion matrix, derived vs direct Friend/Foe, ablation</td></tr>
+  <tr><td>Robustness + main finding</td><td class="n">1 min 15 s</td><td>Manoj</td><td>Speckle curves, the sim-to-real collapse, aspect and SNR holdouts</td></tr>
+  <tr><td>Close + questions</td><td class="n">30 s + Q&amp;A</td><td>Ananth opens, all answer</td><td>Reproducibility, honest limits; Q&amp;A owners are on page 7</td></tr>
+</table>
+<p class="small">The driver clicks; the speaker talks. If you are speaking, say "next, please" instead of reaching for the mouse.</p>
+
+<h3>Before the judges arrive (10 minutes)</h3>
+<ul class="check">
+  <li>Laptop on charger; sleep disabled; notifications off.</li>
+  <li>In the repo folder: <code>.venv\Scripts\streamlit run app/app.py</code>, then open <code>http://localhost:8501</code>.</li>
+  <li>Click through all four pages once so every model is loaded and cached (first load of a page is the slowest).</li>
+  <li>Open <code>results/REPORT.md</code> in a second tab as a backup for any number.</li>
+  <li>Browser zoom about 90&ndash;100% so tables fit; close other tabs.</li>
+  <li>Everyone has read pages 5&ndash;7 of this guide.</li>
+</ul>
+
+<!-- ============ PAGE 2: the project in plain words ============ -->
+<div class="page"></div>
+<h2>1. The project in plain words</h2>
+
+<h3>What problem are we solving?</h3>
+<p>A radar returns either an <b>image</b> (Synthetic Aperture Radar, SAR: a top-down radar picture of a vehicle) or a
+<b>signal</b> (the raw waveform an emitter transmits). We classify each input two ways: by <b>object type</b>
+(which vehicle, or which waveform modulation) and by <b>Friend/Foe</b>. It is an academic stand-in for radar
+signature classification done in defence labs, built only on public or synthetic data.</p>
+
+<h3>What do we compare?</h3>
+<table>
+  <tr><th>Family</th><th>Models</th><th>Input</th></tr>
+  <tr><td>Classical ML</td><td>SVM, Random Forest, XGBoost</td><td>Handcrafted features. SAR: HOG (edge shapes), GLCM texture, intensity statistics. Signals: instantaneous-frequency track and phase-step features.</td></tr>
+  <tr><td>Deep learning</td><td>A small CNN per input type</td><td>The raw image chip or waveform; it learns its own features.</td></tr>
+</table>
+
+<h3>The data</h3>
+<table>
+  <tr><th>Dataset</th><th>Type</th><th>Classes</th><th>What it is</th></tr>
+  <tr><td>Synthetic SAR</td><td>image</td><td class="n">10</td><td>MSTAR-style chips we generate, with controllable speckle and aspect angle. A clean, controlled baseline.</td></tr>
+  <tr><td>Kaggle MSTAR</td><td>image</td><td class="n">7</td><td>Real MSTAR chips; 6,149 unique after removing 2,047 byte-identical duplicates.</td></tr>
+  <tr><td>SAMPLE (AFRL)</td><td>image</td><td class="n">10</td><td>Measured MSTAR chips <i>paired with simulated twins</i> of the same vehicles. This is what lets us test sim-to-real.</td></tr>
+  <tr><td>Synthetic waveforms</td><td>signal</td><td class="n">12</td><td>LPI radar modulations (LFM, Costas, Barker, Frank, P1&ndash;P4, T1&ndash;T4) following the DeepRadar protocol, with receiver impairments; SNR &minus;10 to 20 dB.</td></tr>
+</table>
+
+<h3>The test protocols (how we split train and test)</h3>
+<table>
+  <tr><th>Protocol</th><th>Question it answers</th></tr>
+  <tr><td><code>standard</code></td><td>The usual benchmark split. SAMPLE: train on real chips at 17&deg; depression, test at 14&ndash;16&deg;.</td></tr>
+  <tr><td><code>aspect_holdout</code></td><td>Does it work at viewing angles it never saw? Synthetic: train 0&ndash;180&deg;, test 180&ndash;360&deg;. SAMPLE: train 10&ndash;44&deg;, test 45&ndash;79&deg;.</td></tr>
+  <tr><td><code>sim2real</code></td><td>Train only on simulated SAMPLE chips, test on measured ones. <b>The hardest and most important test.</b></td></tr>
+  <tr><td><code>snr_holdout</code></td><td>Signals: train only at 5&ndash;20 dB, test across &minus;10 to 20 dB.</td></tr>
+</table>
+
+<div class="box warn">
+<b>Friend/Foe: say this exactly.</b> Friend/Foe is a <i>grouping of object types that we define</i> (for example,
+on synthetic SAR the foe group is T62, T72, ZSU234, 2S1, BMP2). It is <b>not</b> independent ground truth. The app
+says so on every page. Never present it as a separate real-world label.
+</div>
+
+<h3>Why it is trustworthy</h3>
+<ul>
+  <li>Every number comes from one command, <code>python -m radar.core.run --final</code>: every source and protocol, 3 seeds, mean &plusmn; std.</li>
+  <li>The demo app never trains. It only loads saved models and results, so nothing can stall live.</li>
+  <li>123 automated tests cover the data contract, every data source and every app page.</li>
+</ul>
+
+<!-- ============ PAGE 3: the numbers ============ -->
+<div class="page"></div>
+<h2>2. The results to know</h2>
+<p>Object-type accuracy, mean of 3 seeds (1.000 = perfect). Bold is the best model in each row.</p>
+<table>
+  <tr><th>Data</th><th>Protocol</th><th class="n">SVM</th><th class="n">RF</th><th class="n">XGBoost</th><th class="n">CNN</th></tr>
+  <tr><td>Synthetic SAR</td><td>standard</td><td class="n">0.726</td><td class="n">0.864</td><td class="n">0.836</td><td class="n best">0.948</td></tr>
+  <tr><td>Synthetic SAR</td><td>aspect holdout</td><td class="n">0.324</td><td class="n">0.379</td><td class="n">0.403</td><td class="n best">0.417</td></tr>
+  <tr><td>Kaggle MSTAR</td><td>standard</td><td class="n">0.825</td><td class="n">0.698</td><td class="n">0.871</td><td class="n best">0.983</td></tr>
+  <tr><td>SAMPLE</td><td>standard</td><td class="n">0.865</td><td class="n">0.799</td><td class="n">0.766</td><td class="n best">0.951</td></tr>
+  <tr><td>SAMPLE</td><td>aspect holdout</td><td class="n">0.675</td><td class="n">0.627</td><td class="n">0.612</td><td class="n best">0.785</td></tr>
+  <tr><td>SAMPLE</td><td>sim2real</td><td class="n">0.268</td><td class="n">0.323</td><td class="n">0.262</td><td class="n best">0.361</td></tr>
+  <tr><td>Waveforms</td><td>standard</td><td class="n">0.611</td><td class="n">0.673</td><td class="n">0.696</td><td class="n best">0.764</td></tr>
+  <tr><td>Waveforms</td><td>SNR holdout</td><td class="n">0.484</td><td class="n">0.636</td><td class="n">0.659</td><td class="n best">0.663</td></tr>
+</table>
+
+<h3>Four takeaways (memorise these)</h3>
+<ol>
+  <li><b>The CNN wins every row.</b> It learns features end to end; the classical models are limited by the handcrafted ones.</li>
+  <li><b>Real data is not the hard part; changing conditions is.</b> On SAMPLE the CNN reaches 0.951 on the standard
+      split, 0.785 on unseen angles, and only <b>0.361</b> when trained on simulated chips and tested on real ones
+      (10 classes, so chance is 0.10).</li>
+  <li><b>Robustness on synthetic data does not transfer.</b> Added speckle degrades the CNN gracefully on synthetic
+      chips, but on real SAMPLE chips every model collapses (CNN 0.95 &rarr; 0.08 at speckle 0.5).</li>
+  <li><b>Friend/Foe from the type prediction is usually as good or better than a direct Friend/Foe classifier.</b>
+      Each side mixes very different vehicles, so the type model holds more information. Direct wins only narrowly:
+      CNN on Kaggle MSTAR (0.993 vs 0.989) and SVM on waveforms (0.840 vs 0.830).</li>
+</ol>
+
+<h3>Numbers you may be asked for</h3>
+<table>
+  <tr><th>Fact</th><th>Value</th></tr>
+  <tr><td>Biggest generalisation gap</td><td>Synthetic SAR, aspect holdout: best model drops 53 points (0.948 &rarr; 0.417)</td></tr>
+  <tr><td>Duplicates removed from Kaggle MSTAR</td><td>2,047 byte-identical chips, plus the SLICY calibration target</td></tr>
+  <tr><td>Seeds per protocol</td><td>3 (0, 1, 2); tables show mean &plusmn; std</td></tr>
+  <tr><td>Full rerun time</td><td>About 1.5 hours on a laptop GPU; training on synthetic data alone takes minutes on CPU</td></tr>
+  <tr><td>Most useful classical features</td><td>HOG (edge shapes) carries most of the classical models' SAR accuracy</td></tr>
+</table>
+
+<!-- ============ PAGE 4: figures ============ -->
+<div class="page"></div>
+<h2>3. The figures to point at</h2>
+<figure>
+  <img src="../results/figures/sar_sample_protocols.png" style="max-height: 82mm">
+  <figcaption><b>The main finding.</b> SAMPLE accuracy per protocol: high on the standard split, lower on unseen angles,
+  collapsed on sim-to-real. In the app: Robustness page, <i>Protocol comparison</i>.</figcaption>
+</figure>
+<div class="two">
+  <figure>
+    <img src="../results/figures/sar_synthetic_standard_robustness.png">
+    <figcaption>Synthetic SAR: accuracy vs added speckle. The CNN degrades most gracefully.</figcaption>
+  </figure>
+  <figure>
+    <img src="../results/figures/sar_sample_standard_robustness.png">
+    <figcaption>SAMPLE (real chips): the same noise wipes out every model from 0.5 upward.</figcaption>
+  </figure>
+</div>
+<figure>
+  <img src="../results/figures/sar_sample_samples.png" style="max-height: 55mm">
+  <figcaption>What the inputs look like: one SAMPLE chip per class. Shown on the Overview page.</figcaption>
+</figure>
+
+<!-- ============ PAGE 5: demo part 1 ============ -->
+<div class="page"></div>
+<h2>4. The live demo, click by click (5 minutes)</h2>
+<div class="box warn"><b>The one trap:</b> every page opens on <i>SAR imagery / Synthetic</i>. The sidebar selection does
+<b>not</b> carry over between pages, so reselect the source on each page as written below.</div>
+
+<div class="step">
+  <div class="head"><span>Step 1 &middot; Overview</span><span class="tag">45 s &middot; Ananth</span></div>
+  <div class="click"><b>Show:</b> the dataset cards (synthetic SAR, Kaggle MSTAR, SAMPLE, synthetic waveforms) and the sample grid on each.</div>
+  <div class="say">"One pipeline handles two input types: SAR image chips and raw radar waveforms."</div>
+  <div class="say">"There are two real SAR datasets. SAMPLE pairs measured chips with simulated twins of the same vehicles."</div>
+  <div class="say">"Every number on screen comes from one command, run with three seeds over every source and every protocol."</div>
+  <div class="click"><b>Point at</b> the Friend/Foe note:</div>
+  <div class="say">"Friend/Foe is a grouping of vehicle types that we define. It is not separate ground truth, and the app says so on every page."</div>
+</div>
+
+<div class="step">
+  <div class="head"><span>Step 2 &middot; Predict</span><span class="tag">1 min 15 s &middot; Anurag</span></div>
+  <div class="click"><b>Sidebar:</b> Data type <b>SAR imagery</b> &rarr; Source <b>SAMPLE (real + simulated)</b> &rarr; Split <b>Standard</b>.</div>
+  <div class="click"><b>a. Random test sample:</b> click the button for a random test chip.</div>
+  <div class="say">"All four models classify the same real chip."</div>
+  <div class="click">Point at each model's confidence, its Friend/Foe and the <i>Direct Friend/Foe</i> column, then at the true label under the chip.</div>
+  <div class="click"><b>b. Generate class C at level L:</b> pick a vehicle and push the speckle slider to the top.</div>
+  <div class="say">"We add noise on top of a real chip. Watch the confidences fall and the models start to disagree in the top-3 chart."</div>
+  <div class="small">Fallback: if SAMPLE is missing on the machine, use Source <i>Synthetic</i>. It needs no data files.</div>
+</div>
+
+<div class="step">
+  <div class="head"><span>Step 3 &middot; Compare models</span><span class="tag">1 min 15 s &middot; Anurag</span></div>
+  <div class="click"><b>Sidebar:</b> reselect Source <b>SAMPLE (real + simulated)</b>.</div>
+  <div class="click"><b>Summary table:</b></div>
+  <div class="say">"Mean &plusmn; std over three seeds. The CNN leads on every real source."</div>
+  <div class="click"><b>Confusion matrices:</b> pick the CNN.</div>
+  <div class="say">"The errors sit between visually similar vehicles."</div>
+  <div class="click"><b>Friend/Foe, derived vs direct:</b></div>
+  <div class="say">"Mapping the predicted type to Friend/Foe mostly matches or beats a classifier trained on Friend/Foe directly. Each side mixes very different vehicles, so the type model holds more information."</div>
+  <div class="click"><b>Sidebar:</b> switch Source to <b>Synthetic</b>, scroll to <b>Feature-group ablation</b>.</div>
+  <div class="say">"We dropped HOG, texture or intensity statistics one at a time. HOG carries most of the classical models' accuracy."</div>
+</div>
+
+<!-- ============ PAGE 6: demo part 2 ============ -->
+<div class="page"></div>
+<div class="step">
+  <div class="head"><span>Step 4 &middot; Robustness: the main finding</span><span class="tag">1 min 15 s &middot; Manoj</span></div>
+  <div class="click"><b>Sidebar:</b> leave it on <b>SAR imagery / Synthetic</b> for the first chart.</div>
+  <div class="click"><b>Accuracy vs speckle (Synthetic):</b></div>
+  <div class="say">"On synthetic chips the CNN degrades the most gracefully."</div>
+  <div class="click"><b>Sidebar:</b> switch Source to <b>SAMPLE (real + simulated)</b>.</div>
+  <div class="click"><b>Accuracy vs speckle (SAMPLE):</b></div>
+  <div class="say">"On real chips, added speckle wipes out every model, the CNN included, from 0.5 upward. Robustness on synthetic data does not transfer to real data."</div>
+  <div class="click"><b>Scroll down to Protocol comparison</b> (still SAMPLE). Slow down here: this is the headline.</div>
+  <div class="say">"Train on simulated chips, test on real ones: every model collapses, the best reaches only 0.36."</div>
+  <div class="say">"Test on viewing angles the model never saw: accuracy drops, but much less, to 0.79 for the CNN."</div>
+  <div class="say">"Synthetic-to-real transfer is the hard open problem, and our pipeline measures it directly."</div>
+  <div class="click"><b>Sidebar:</b> switch Data type to <b>Radar waveforms</b>, scroll to <b>Protocol comparison</b>.</div>
+  <div class="say">"The same story for signals: train at 5&ndash;20 dB, test at low SNR, and accuracy falls."</div>
+</div>
+
+<div class="step">
+  <div class="head"><span>Step 5 &middot; Close</span><span class="tag">30 s &middot; Ananth</span></div>
+  <div class="click"><b>Reproducible:</b></div>
+  <div class="say">"One seeded command regenerates every table and figure. The report and paper figures are written from saved results, and 120-plus tests cover the contract, every data source and every app page."</div>
+  <div class="click"><b>Honest about limits:</b></div>
+  <div class="say">"The waveforms are generated, following the DeepRadar protocol. Kaggle MSTAR has a known background bias. Friend/Foe is a grouping we define. All three are stated in the report."</div>
+</div>
+
+<h3>Timing at a glance</h3>
+<table>
+  <tr><th>Clock</th><th>Should be on</th></tr>
+  <tr><td class="n">0:00</td><td>Overview</td></tr>
+  <tr><td class="n">0:45</td><td>Predict, SAMPLE selected</td></tr>
+  <tr><td class="n">2:00</td><td>Compare models, SAMPLE reselected</td></tr>
+  <tr><td class="n">3:15</td><td>Robustness, Synthetic speckle chart</td></tr>
+  <tr><td class="n">4:30</td><td>Close</td></tr>
+</table>
+<p class="small">Running late? Skip the ablation in Step 3 and the waveform chart in Step 4. Never skip the SAMPLE protocol comparison.</p>
+
+<h3>App vocabulary, so you read the screen fluently</h3>
+<table>
+  <tr><th>On screen</th><th>Means</th></tr>
+  <tr><td>Accuracy / Macro F1</td><td>Share of correct predictions / average F1 over classes (fair when classes are uneven).</td></tr>
+  <tr><td>FF accuracy</td><td>Friend/Foe accuracy, derived from the type prediction unless marked <i>direct</i>.</td></tr>
+  <tr><td>&plusmn; 0.000</td><td>The model is deterministic on a fixed benchmark split, so all three seeds agree.</td></tr>
+  <tr><td>Speckle level</td><td>Multiplicative SAR noise added at test time; 0 is the original chip.</td></tr>
+</table>
+
+<!-- ============ PAGE 7: Q&A and contingencies ============ -->
+<div class="page"></div>
+<h2>5. Questions, limits and contingencies</h2>
+
+<h3>Likely questions</h3>
+<table>
+  <tr><th style="width:30%">Question</th><th>Answer</th><th style="width:11%">Owner</th></tr>
+  <tr><td>Why is the CNN so much better on real data?</td><td>It learns features end to end. The classical models depend on hand-built HOG, GLCM and intensity statistics.</td><td>Anurag</td></tr>
+  <tr><td>Is 98% on MSTAR leakage?</td><td>We removed 2,047 byte-identical duplicates and the SLICY target, and split stratified. MSTAR backgrounds still carry a class bias, stated in the report. That is exactly why SAMPLE's harder protocols matter.</td><td>Ananth</td></tr>
+  <tr><td>Why do some &plusmn; values read 0.000?</td><td>SAMPLE and Kaggle use fixed benchmark splits, and SVM and XGBoost are deterministic on fixed data. Seeds only vary models that use randomness.</td><td>Ananth</td></tr>
+  <tr><td>Why does sim-to-real fail?</td><td>Simulated chips miss the clutter, speckle statistics and sensor effects of measured data, so features learned on them do not match. Closing that gap (domain adaptation, mixing a few real chips) is the natural next step.</td><td>Manoj</td></tr>
+  <tr><td>Could this use real waveforms?</td><td>DeepRadar is 12 GB. Our generator follows its protocol and adds receiver impairments (phase noise, multipath, IQ imbalance). A real loader is a new data source only; no core code changes.</td><td>Manoj</td></tr>
+  <tr><td>How is Friend/Foe decided?</td><td>A fixed grouping of object types that we define and document. It is not separate ground truth. We also train a direct Friend/Foe classifier to compare.</td><td>Anurag</td></tr>
+  <tr><td>Can I reproduce it?</td><td><code>python -m radar.core.run --final</code> regenerates every number; <code>pytest</code> runs the 123 tests; the README has the setup.</td><td>Ananth</td></tr>
+  <tr><td>Does it need a GPU?</td><td>No. Everything runs on CPU; synthetic training takes minutes. A GPU only speeds up the full 3-seed rerun.</td><td>Ananth</td></tr>
+</table>
+<p class="small">If you do not know an answer: "Good question; the report covers it" and open <code>results/REPORT.md</code>. Never guess a number.</p>
+
+<h3>Honest limits (say them before they are asked)</h3>
+<ul>
+  <li>Friend/Foe is a grouping we define, not independent ground truth.</li>
+  <li>Kaggle MSTAR is JPEG and has a known background bias; its random split is easier than the standard 17&deg;&rarr;15&deg; protocol.</li>
+  <li>The waveforms are generated, not recorded.</li>
+  <li>SAMPLE uses fixed splits; Kaggle and synthetic data are redrawn per seed.</li>
+  <li>Aspect holdouts are not equally hard across datasets, so compare them within a dataset only.</li>
+</ul>
+
+<h3>If something goes wrong</h3>
+<table>
+  <tr><th>Problem</th><th>Do this</th></tr>
+  <tr><td>A page shows the wrong numbers</td><td>Check the sidebar; it resets to SAR imagery / Synthetic on every page. Reselect the source.</td></tr>
+  <tr><td>"No saved models on this machine"</td><td>Switch Source to <i>Synthetic</i> and keep talking; or show the same result in <code>results/REPORT.md</code>.</td></tr>
+  <tr><td>App will not start or the browser hangs</td><td>Restart: <code>.venv\Scripts\streamlit run app/app.py</code>. Meanwhile, walk through the figures on page 4 of this guide.</td></tr>
+  <tr><td>A page is slow the first time</td><td>Expected: models load on first use. Talk over it; it is cached afterwards. Avoid it by clicking every page before the demo.</td></tr>
+</table>
+
+<div class="box"><b>Close strong:</b> "The CNN wins everywhere, but the honest result is the sim-to-real gap. Our
+pipeline makes that gap measurable and reproducible, which is the starting point for closing it."</div>
+
+</body>
+</html>
